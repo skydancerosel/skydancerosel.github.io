@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>1. Introduction</title>
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#8a3b12; --accent2:#1d5c8f;
+  --box:#f4f1ea; --thm:#eef3f8; --thm-b:#1d5c8f; --def:#f3f6ef; --def-b:#4b7a2a;
+  --rem:#f6f3f8; --rem-b:#6d4b8a; --lean:#efece5; --code:#f1eee8; --side:#f5f3ee;
+  --font: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono: "SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]){
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20; }}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18.5px;line-height:1.62;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.2rem;padding:.55rem 1.2rem;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:14px}
+.topbar .brand{font-weight:600;color:var(--fg);letter-spacing:.01em}
+.topbar .docs{display:flex;gap:.9rem;flex-wrap:wrap}
+.topbar .docs a{color:var(--muted)} .topbar .docs a.here{color:var(--accent);font-weight:600}
+.topbar .spacer{flex:1}
+.icon{background:none;border:1px solid var(--rule);color:var(--fg);border-radius:6px;padding:.15rem .5rem;cursor:pointer;font-size:15px}
+#toc-toggle{display:none}
+/* layout */
+.layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+.sidebar{position:sticky;top:52px;flex:0 0 290px;height:calc(100vh - 52px);overflow:auto;padding:1.4rem 1rem 3rem 1.4rem;
+  font-family:var(--sans);font-size:13.5px;line-height:1.45;border-right:1px solid var(--rule);background:var(--side)}
+.toc-title{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);margin-bottom:.6rem}
+.sidebar ul{list-style:none;margin:0;padding-left:.8rem} .sidebar>ul{padding-left:0}
+.sidebar li{margin:.18rem 0} .sidebar a{color:var(--fg);opacity:.82;display:block;padding:.05rem .35rem;border-radius:4px}
+.sidebar a:hover{opacity:1;background:var(--box);text-decoration:none}
+.sidebar a.active{opacity:1;color:var(--accent);background:var(--box);font-weight:600}
+main{flex:1;min-width:0;max-width:52rem;margin:0 auto;padding:2.2rem 2.4rem 5rem}
+body:not(:has(.sidebar)) main{max-width:46rem}
+/* titles */
+.titleblock{margin-bottom:2.2rem;border-bottom:1px solid var(--rule);padding-bottom:1.2rem}
+h1.title{font-size:2.15rem;line-height:1.2;margin:.3rem 0 .4rem;font-weight:600}
+.subtitle{color:var(--muted);font-style:italic;margin:0}
+h1,h2,h3,h4{font-family:var(--font);font-weight:600;line-height:1.25;color:var(--fg)}
+main h1{font-size:1.75rem;margin:3.2rem 0 1rem;padding-top:.6rem;border-top:2px solid var(--rule)}
+main h2{font-size:1.38rem;margin:2.4rem 0 .8rem}
+main h3{font-size:1.14rem;margin:1.8rem 0 .6rem;color:var(--accent)}
+main h4{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.7rem 0} li{margin:.25rem 0} ul,ol{padding-left:1.5rem}
+strong{font-weight:650}
+hr{border:none;border-top:1px solid var(--rule);margin:2.4rem 0}
+code{font-family:var(--mono);font-size:.82em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:8px;overflow:auto;font-size:.85em;line-height:1.45}
+pre code{background:none;padding:0}
+a code{color:var(--accent2)}
+/* tables */
+table{border-collapse:collapse;margin:1.2rem 0;font-size:.9em;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.42rem .7rem;text-align:left;vertical-align:top}
+th{font-family:var(--sans);font-size:.82em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--rule)}
+/* math */
+math{font-size:1.04em} math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden;padding:.2rem 0}
+/* blockquotes and callouts */
+blockquote{margin:1.3rem 0;padding:.75rem 1.1rem;background:var(--box);border-left:4px solid var(--rule);border-radius:0 8px 8px 0}
+blockquote p:first-child{margin-top:0} blockquote p:last-child{margin-bottom:0}
+blockquote.exercise{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+blockquote.bigpicture{border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--bg))}
+details{margin:-.6rem 0 1.3rem 1.2rem;font-size:.95em;color:var(--muted)}
+details summary{cursor:pointer;font-family:var(--sans);font-size:.85em;color:var(--accent)}
+details[open]{color:var(--fg)}
+figure{margin:1.6rem auto;text-align:center} figure svg{max-width:100%;height:auto;color:var(--fg)}
+figcaption{font-size:.88em;color:var(--muted);margin-top:.4rem;font-style:italic}
+/* paper environments */
+.theorem,.proposition,.lemma,.corollary{background:var(--thm);border-left:4px solid var(--thm-b)}
+.definition,.construction,.notation{background:var(--def);border-left:4px solid var(--def-b)}
+.remark,.example{background:var(--rem);border-left:4px solid var(--rem-b)}
+.theorem,.proposition,.lemma,.corollary,.definition,.construction,.notation,.remark,.example{
+  position:relative;margin:1.4rem 0;padding:.75rem 1.1rem;border-radius:0 8px 8px 0}
+.theorem>p:first-child,.proposition>p:first-child,.lemma>p:first-child,.corollary>p:first-child{font-style:normal}
+.envhead{font-family:var(--sans);font-weight:650;font-size:.93em;letter-spacing:.01em}
+.envhead a{color:inherit}
+.proof{margin:.4rem 0 1.6rem;padding:0 0 0 1.1rem;border-left:1px dashed var(--rule)}
+.proof>p:first-child>em:first-child{font-family:var(--sans);font-style:normal;font-weight:600;font-size:.9em;color:var(--muted)}
+.lean{display:block;margin:.5rem 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.lean a{display:inline-block;background:var(--lean);border:1px solid var(--rule);border-radius:5px;padding:.02rem .4rem;margin:.12rem .25rem .12rem 0;color:var(--muted)}
+.lean a:hover{color:var(--accent2);border-color:var(--accent2);text-decoration:none}
+.lean::before{content:"Lean ";font-family:var(--sans);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:10px;margin-right:.2rem}
+a.leanref{border-bottom:1px dotted currentColor} a.leanref:hover{text-decoration:none}
+a.xref{font-weight:500}
+.gap{background:#fde8e8;color:#8a1c1c;padding:.05em .35em;border-radius:4px;font-family:var(--sans);font-size:.85em}
+[data-theme=dark] .gap{background:#3a1d1d;color:#f3b0b0}
+.pagefoot{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+/* index page cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1.5rem 0}
+.card{display:block;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:10px;background:var(--box);color:var(--fg)}
+.card:hover{border-color:var(--accent2);text-decoration:none}
+.card b{display:block;font-family:var(--sans);font-size:1rem;margin-bottom:.3rem;color:var(--accent)}
+.card span{font-size:.92em;color:var(--muted)}
+/* responsive */
+@media (max-width:1050px){
+  #toc-toggle{display:inline-block}
+  .sidebar{position:fixed;left:0;top:46px;height:calc(100vh - 46px);z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  body.toc-open .sidebar{transform:none}
+  main{padding:1.5rem 1.2rem 4rem}
+  body{font-size:17.5px}
+  .topbar .docs{display:none}
+}
+@media print{
+  .topbar,.sidebar{display:none} main{max-width:none;padding:0} body{font-size:11pt;background:#fff;color:#000}
+  .theorem,.lemma,.proposition,.corollary,.definition,.remark,.example,blockquote{break-inside:avoid}
+}
+
+/* numbered display equations */
+.eqn{display:flex;align-items:center;gap:1rem;margin:1rem 0}
+.eqn>p:first-child,.eqn>math{flex:1;margin:0}
+.eqno{color:var(--muted,#777);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* index hero figure */
+figure.hero{margin:1.5rem 0 2rem;padding:1rem;border:1px solid var(--rule);border-radius:12px;background:var(--side)}
+figure.hero svg{width:100%;height:auto;display:block}
+figure.hero a{text-decoration:none}
+figure.hero figcaption{text-align:center;font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-top:.4rem}
+
+/* top-of-page notice */
+.notice{font-family:var(--sans);font-size:.85rem;line-height:1.5;color:var(--muted);background:var(--box);
+  border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:.7rem .9rem;margin:0 0 1.4rem}
+.notice b{color:var(--fg)}
+
+.topbar .home{font-family:var(--sans);text-decoration:none;color:var(--muted);margin-right:.6rem}.topbar .home:hover{color:var(--accent)}
+</style>
+<script>
+(function(){var t=localStorage.getItem('s4-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+</head>
+<body class="paper">
+<header class="topbar">
+<a class="home" href="/" title="Yongzhong Xu — research">←</a>
+  <a class="brand" href="index.html">Exotic S⁴ · reading copies</a>
+<nav class="docs">
+<a href="exotic-s4-sketch.html">Sketch</a>
+<a href="exotic-s4-for-graduate-students.html">Graduate</a>
+<a href="exotic-s4-for-mathematicians.html">Mathematicians</a>
+<a href="exotic-s4-paper.html">Paper</a>
+<a href="GUIDE.html">Guide</a>
+</nav>
+<span class="spacer"></span>
+<button aria-label="Contents" class="icon" id="toc-toggle" title="Contents">☰</button>
+<button aria-label="Toggle theme" class="icon" id="theme-toggle" title="Light / dark">◐</button>
+</header>
+<div class="layout">
+<nav aria-label="Contents" class="sidebar" id="toc">
+<div class="toc-title">Contents</div>
+<ul>
+<li><a href="#sec:intro-main" id="toc-sec:intro-main">1.1 The main theorem</a></li>
+<li><a href="#sec:intro-strategy" id="toc-sec:intro-strategy">1.2 Strategy</a></li>
+<li><a href="#sec:intro-assembly" id="toc-sec:intro-assembly">1.3 Assembly</a></li>
+<li><a href="#sec:intro-lean" id="toc-sec:intro-lean">1.4 How this text relates to the Lean code</a></li>
+<li><a href="#references-for-this-chapter" id="toc-references-for-this-chapter">References for this chapter</a></li>
+</ul>
+</nav>
+<main id="main">
+<aside class="notice" role="note">
+<b>About these pages.</b> The mathematics and the Lean proof are by OpenAI
+(<a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68" rel="noopener" target="_blank">openai/math</a>,
+commit 231fff3, Apache License 2.0). These reading copies are an independent, unofficial
+translation of that proof into prose. The page author produced them with Claude (Anthropic)
+AI agents. Every Lean file:line pointer has been checked automatically against the source.
+The prose is <b>not peer reviewed</b> and may contain errors of exposition. Where it
+disagrees with the Lean code, the code is authoritative.
+The page author is checking the translation by hand (begun December 2026). Until that is finished, treat these pages as a <b>draft</b>.
+</aside>
+<div class="titleblock">
+<h1 class="title">1. Introduction</h1>
+<p class="subtitle">An exotic smooth structure on the 4-sphere</p>
+</div>
+<p>The smooth Poincaré conjecture asks whether every smooth manifold homotopy equivalent to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>n</mi></msup><annotation encoding="application/x-tex">S^n</annotation></semantics></math> is diffeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>n</mi></msup><annotation encoding="application/x-tex">S^n</annotation></semantics></math>. The answer is no in many dimensions, starting with Milnor’s exotic 7-spheres. In dimension four the question has been open since Freedman settled the topological case in 1982. This text gives a complete account of a counterexample, translated from a formal proof checked by the Lean kernel.</p>
+<h2 id="sec:intro-main">1.1 The main theorem</h2>
+<p>Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mn>4</mn></msup><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mi>x</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>5</mn></msup><mo>:</mo><mo form="prefix" stretchy="false">|</mo><mi>x</mi><mo form="prefix" stretchy="false">|</mo><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">S^4=\{x\in\mathbb{R}^5 : |x|=1\}</annotation></semantics></math> with its standard smooth structure.</p>
+<div class="theorem" id="thm:main">
+<p><span class="envhead"><strong>Theorem 1.1</strong></span> (Exotic 4-sphere). There is a closed smooth 4-manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> that is homeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> but not diffeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>. Consequently the smooth Poincaré conjecture fails in dimension four: some smooth Hausdorff 4-manifold is homotopy equivalent to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> but not diffeomorphic to it.</p>
+<div class="lean">
+<a href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L40" rel="noopener" target="_blank" title="Yamabe/ExoticSphere.lean:40">exotic_four_sphere_exists <span>· Yamabe/ExoticSphere.lean:40</span></a> <a href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L28" rel="noopener" target="_blank" title="Yamabe/ExoticSphere.lean:28">filling_has_degree_two_and_is_exotic <span>· Yamabe/ExoticSphere.lean:28</span></a> <a href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean#L71" rel="noopener" target="_blank" title="Geometry/SmoothPoincare.lean:71">smooth_dimension_four_false <span>· Geometry/SmoothPoincare.lean:71</span></a> <a href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/FourSphere.lean#L20" rel="noopener" target="_blank" title="Yamabe/FourSphere.lean:20">ExoticFourSphere <span>· Yamabe/FourSphere.lean:20</span></a>
+</div>
+</div>
+<p>The manifold is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X = X(3,4,0)</annotation></semantics></math>. Chapter 2 builds it by two surgeries on a block manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math> assembled from pairs of pants. The formal statement says three things about the underlying set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>, equipped with its Mathlib atlas:</p>
+<ol type="1">
+<li>the atlas is smooth;</li>
+<li>there is a homeomorphism <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><msup><mi>S</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">X\to S^4</annotation></semantics></math>;</li>
+<li>there is no diffeomorphism <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><msup><mi>S</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">X\to S^4</annotation></semantics></math>.</li>
+</ol>
+<p>In (3), “diffeomorphism” means a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mi>∞</mi></msup><annotation encoding="application/x-tex">C^\infty</annotation></semantics></math> map with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mi>∞</mi></msup><annotation encoding="application/x-tex">C^\infty</annotation></semantics></math> inverse. No orientations are involved. The second sentence of the theorem follows from the first, since a homeomorphism is a homotopy equivalence and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is Hausdorff (<a class="xref" href="#sec:intro-assembly">Section 1.3</a>).</p>
+<p>The axioms are those of Lean’s type theory together with <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. There are no further axioms and no <code>sorry</code>. The whole development has about 190,000 files. The part that this proof uses is described chapter by chapter below.</p>
+<h2 id="sec:intro-strategy">1.2 Strategy</h2>
+<p>The proof has three independent parts. The headline declaration <code>filling_has_degree_two_and_is_exotic</code> combines them in exactly three lines:</p>
+<div class="eqn" id="eq:intro-three-lines">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="italic">𝑡𝑜𝑝𝑜</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>:</mo><mi>X</mi><mo>≈</mo><msup><mi>S</mi><mn>4</mn></msup></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo form="prefix" stretchy="false">(</mo><mtext mathvariant="normal">Chapters 2–5</mtext><mo form="postfix" stretchy="false">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="italic">𝑑𝑒𝑔𝑟𝑒𝑒</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>:</mo><mi>X</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> carries a calibrated count of absolute degree </mtext><mspace width="0.333em"></mspace></mrow><mn>2</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo form="prefix" stretchy="false">(</mo><mtext mathvariant="normal">Chapters 9–12</mtext><mo form="postfix" stretchy="false">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="italic">𝑒𝑥𝑜𝑡𝑖𝑐</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>:</mo><mrow><mtext mathvariant="normal">a calibrated count of degree 2 rules out </mtext><mspace width="0.333em"></mspace></mrow><mi>X</mi><mo>≅</mo><msup><mi>S</mi><mn>4</mn></msup></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo form="prefix" stretchy="false">(</mo><mtext mathvariant="normal">Chapters 6–8</mtext><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\textit{topo}   &amp;: X \approx S^4 &amp;&amp;(\text{Chapters 2–5}),\\
+\textit{degree} &amp;: X \text{ carries a calibrated count of absolute degree } 2 &amp;&amp;(\text{Chapters 9–12}),\\
+\textit{exotic} &amp;: \text{a calibrated count of degree 2 rules out } X\cong S^4 &amp;&amp;(\text{Chapters 6–8}).
+\end{aligned}
+</annotation></semantics></math> <span class="eqno">(1.1)</span></p>
+</div>
+<p><strong>Part I: topology (Chapters 2–5).</strong></p>
+<ul>
+<li><strong>Chapter 2</strong> builds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. It glues pair-of-pants blocks into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch02.html#def:pants-block">Definition 2.23</a>, <a class="xref" href="exotic-s4-paper-ch02.html#def:M0">Definition 2.33</a>). Arc surgery gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>=</mo><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_1 = X(2,0,1)</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch02.html#def:arc-surgery">Definition 2.47</a>), and corner surgery gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch02.html#def:corner-surgery">Definition 2.49</a>). Chapter 2 proves that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is a closed smooth 4-manifold (<a class="xref" href="exotic-s4-paper-ch02.html#thm:X-closed-smooth">Theorem 2.53</a>) and gives the local model at the corners (<a class="xref" href="exotic-s4-paper-ch02.html#prop:corner-model">Proposition 2.39</a>).</li>
+<li><strong>Chapter 3</strong> computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pi_1(X)=1</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch03.html#thm:pi1-trivial">Theorem 3.68</a>) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\chi(X)=2</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch03.html#thm:euler-char">Theorem 3.79</a>). Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is a simply connected homology 4-sphere (<a class="xref" href="exotic-s4-paper-ch03.html#thm:homology-sphere">Theorem 3.82</a>).</li>
+<li><strong>Chapters 4 and 5</strong> prove the recognition theorem as Lean formalises it. Chapter 4 produces dual sphere families (<a class="xref" href="exotic-s4-paper-ch04.html#thm:dual-spheres">Theorem 4.46</a>) and capped towers (<a class="xref" href="exotic-s4-paper-ch04.html#thm:tower-existence">Theorem 4.87</a>). Chapter 5 proves the disk embedding theorem (<a class="xref" href="exotic-s4-paper-ch05.html#thm:disk-embedding">Theorem 5.216</a>) through Bing shrinking (<a class="xref" href="exotic-s4-paper-ch05.html#thm:bing-shrinking">Theorem 5.142</a>) and the “blindfold” construction (<a class="xref" href="exotic-s4-paper-ch05.html#thm:blindfold">Theorem 5.193</a>). It concludes that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>≈</mo><msup><mi>S</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">X\approx S^4</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch05.html#thm:X-homeo-S4">Theorem 5.250</a>).</li>
+</ul>
+<p>Lean does not cite Freedman’s theorem: it proves it. Chapters 4–5 present that proof in full.</p>
+<p><strong>Part II: the invariant, and its vanishing on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> (Chapters 6–8).</strong></p>
+<ul>
+<li><strong>Chapter 6</strong> sets up the equations. The gauge group is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><mo>×</mo><mi mathvariant="normal">U</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">⟨</mo><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo form="postfix" stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">G=(\mathrm{Sp}(1)^3\times\mathrm{U}(1))/\langle k_1,k_2\rangle</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch06.html#def:group-G">Definition 6.1</a>). The quaternionic matter is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch06.html#def:matter">Definition 6.3</a>), with hyperkähler moment map <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch06.html#def:moment-map">Definition 6.9</a>). The equation is a Seiberg–Witten-type system (<a class="xref" href="exotic-s4-paper-ch06.html#def:equation">Definition 6.17</a>), and its solutions are graded by a charge <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch06.html#def:charge">Definition 6.21</a>). The linearisation is Fredholm (<a class="xref" href="exotic-s4-paper-ch06.html#thm:fredholm">Theorem 6.36</a>), with index given by <a class="xref" href="exotic-s4-paper-ch06.html#thm:index-formula">Theorem 6.38</a>. A degree counts solutions at the target charge <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(-1,-1,-1;0)</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch06.html#def:degree">Definition 6.58</a>). Gauge transformations act on it by a sign (<a class="xref" href="exotic-s4-paper-ch06.html#thm:gauge-sign">Theorem 6.55</a>). Finally, the chapter defines a <em>degree-two endpoint</em> (<a class="xref" href="exotic-s4-paper-ch06.html#def:degree-two-endpoint">Definition 6.64</a>).</li>
+<li><strong>Chapter 7</strong> supplies the analysis:
+<ul>
+<li>Uhlenbeck compactness (<a class="xref" href="exotic-s4-paper-ch07.html#thm:uhlenbeck">Theorem 7.134</a>), where charge can only drop at bubbles (<a class="xref" href="exotic-s4-paper-ch07.html#thm:charge-drop">Theorem 7.152</a>);</li>
+<li>a Weitzenböck formula (<a class="xref" href="exotic-s4-paper-ch07.html#thm:weitzenbock">Theorem 7.8</a>), which gives vanishing on the round sphere (<a class="xref" href="exotic-s4-paper-ch07.html#thm:round-vanishing">Theorem 7.12</a>);</li>
+<li>Sard–Smale transversality (<a class="xref" href="exotic-s4-paper-ch07.html#thm:sard-smale">Theorem 7.199</a>).</li>
+</ul></li>
+<li><strong>Chapter 8</strong> proves that the standard <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> admits no degree-two endpoint (<a class="xref" href="exotic-s4-paper-ch08.html#thm:no-endpoint-S4">Theorem 8.255</a>). The ingredients are odd-degree vanishing (<a class="xref" href="exotic-s4-paper-ch08.html#thm:odd-vanishing">Theorem 8.245</a>), an Alexander–Spanier trace (<a class="xref" href="exotic-s4-paper-ch08.html#thm:trace">Theorem 8.34</a>) that detects degree (<a class="xref" href="exotic-s4-paper-ch08.html#thm:detect">Theorem 8.64</a>), stable lifting of solutions (<a class="xref" href="exotic-s4-paper-ch08.html#thm:stable-lift">Theorem 8.136</a>), and an induction over the strata of the compactified parameter space (<a class="xref" href="exotic-s4-paper-ch08.html#thm:stratum-induction">Theorem 8.129</a>).</li>
+</ul>
+<p><strong>Part III: degree two on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> (Chapters 9–12).</strong></p>
+<ul>
+<li><strong>Chapter 9</strong> equips the intermediate manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>1</mn></msub><annotation encoding="application/x-tex">X_1</annotation></semantics></math> with twisted almost-Kähler data (<a class="xref" href="exotic-s4-paper-ch09.html#def:twisted-ak">Definition 9.1</a>) and a hybrid equation (<a class="xref" href="exotic-s4-paper-ch09.html#def:hybrid-equation">Definition 9.10</a>). That equation has a canonical solution (<a class="xref" href="exotic-s4-paper-ch09.html#thm:canonical-solution">Theorem 9.21</a>). The chapter builds a reference geometry and a drilled geometry with explicit calibration estimates (<a class="xref" href="exotic-s4-paper-ch09.html#thm:reference-geometry">Theorem 9.208</a>, <a class="xref" href="exotic-s4-paper-ch09.html#thm:drilling-geometry">Theorem 9.249</a>, <a class="xref" href="exotic-s4-paper-ch09.html#thm:volume">Theorem 9.206</a>).</li>
+<li><strong>Chapter 10</strong> shows that every solution near target charge localises near the canonical one. It uses a defect inequality, a sign inequality and a Sobolev estimate on the transition region (<a class="xref" href="exotic-s4-paper-ch10.html#thm:defect-inequality">Theorem 10.42</a>, <a class="xref" href="exotic-s4-paper-ch10.html#thm:sign-inequality">Theorem 10.62</a>, <a class="xref" href="exotic-s4-paper-ch10.html#thm:transition-sobolev">Theorem 10.70</a>, <a class="xref" href="exotic-s4-paper-ch10.html#thm:localisation">Theorem 10.76</a>).</li>
+<li><strong>Chapter 11</strong> solves the cap problem left over by the corner surgery (<a class="xref" href="exotic-s4-paper-ch11.html#def:cap-problem">Definition 11.9</a>). It introduces markings (<a class="xref" href="exotic-s4-paper-ch11.html#def:marking">Definition 11.19</a>) and proves that exactly two marked points survive (<a class="xref" href="exotic-s4-paper-ch11.html#thm:two-marked-points">Theorem 11.44</a>). The degree is constant on flags (<a class="xref" href="exotic-s4-paper-ch11.html#thm:flag-degree-constant">Theorem 11.132</a>), and the spectral projector is continuous (<a class="xref" href="exotic-s4-paper-ch11.html#thm:projector-continuity">Theorem 11.90</a>). A wall-crossing law (<a class="xref" href="exotic-s4-paper-ch11.html#thm:wall-law">Theorem 11.138</a>) yields a certificate (<a class="xref" href="exotic-s4-paper-ch11.html#thm:certificate">Theorem 11.157</a>).</li>
+<li><strong>Chapter 12</strong> carries the count across the neck between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>1</mn></msub><annotation encoding="application/x-tex">X_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> (<a class="xref" href="exotic-s4-paper-ch12.html#thm:transmission">Theorem 12.39</a>). It shows that the marked count equals the full count (<a class="xref" href="exotic-s4-paper-ch12.html#thm:marked-equals-full">Theorem 12.55</a>) and concludes that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> has absolute degree two (<a class="xref" href="exotic-s4-paper-ch12.html#thm:degree-two-on-X">Theorem 12.66</a>). It then assembles the main theorem (<a class="xref" href="exotic-s4-paper-ch12.html#thm:main-assembly">Theorem 12.68</a>).</li>
+</ul>
+<h2 id="sec:intro-assembly">1.3 Assembly</h2>
+<div class="proof">
+<p><em>Proof of <a class="xref" href="#thm:main">Theorem 1.1</a> from the three parts.</em> Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> be the manifold of Chapter 2 with its Mathlib atlas, which is smooth by <a class="xref" href="exotic-s4-paper-ch02.html#thm:X-closed-smooth">Theorem 2.53</a>.</p>
+<ul>
+<li><strong>Homeomorphism.</strong> By <a class="xref" href="exotic-s4-paper-ch05.html#thm:X-homeo-S4">Theorem 5.250</a> there is a homeomorphism <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>:</mo><mi>X</mi><mo>→</mo><msup><mi>S</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">h\colon X\to S^4</annotation></semantics></math>.</li>
+<li><strong>Calibrated count.</strong> <a class="xref" href="exotic-s4-paper-ch12.html#thm:degree-two-on-X">Theorem 12.66</a> applies, since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is a topological sphere and satisfies the transfer hypotheses established in Chapters 9–11. It gives a calibrated count on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>: a degree-two endpoint at the target charge.</li>
+<li><strong>No diffeomorphism.</strong> Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>:</mo><mi>X</mi><mo>→</mo><msup><mi>S</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">\varphi\colon X\to S^4</annotation></semantics></math> were a diffeomorphism. Transporting the endpoint along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math> gives a degree-two endpoint on the standard <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>. This contradicts <a class="xref" href="exotic-s4-paper-ch08.html#thm:no-endpoint-S4">Theorem 8.255</a>.</li>
+</ul>
+<p>Hence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is homeomorphic but not diffeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>.</p>
+<p>For the second sentence, the Lean statement of the smooth Poincaré conjecture in dimension <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> says the following: every smooth Hausdorff <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>-manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> homotopy equivalent to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>n</mi></msup><annotation encoding="application/x-tex">S^n</annotation></semantics></math> is diffeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mi>n</mi></msup><annotation encoding="application/x-tex">S^n</annotation></semantics></math>. The manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is Hausdorff, because it is homeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>. The homeomorphism <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> is in particular a homotopy equivalence. So the conjecture would make <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> diffeomorphic to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>, which we have just excluded. (In Lean, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is first lifted to the universe level of the statement. The lift is a diffeomorphism, since its charts have the same coordinate expressions.) ∎</p>
+</div>
+<p>The detailed assembly, with the exact form of each hypothesis, is <a class="xref" href="exotic-s4-paper-ch12.html#thm:main-assembly">Theorem 12.68</a>.</p>
+<h2 id="sec:intro-lean">1.4 How this text relates to the Lean code</h2>
+<p>Each numbered definition and result carries a margin note <strong>Lean</strong> with links to the declaration that formalises it, at a fixed commit. The text never needs these notes; they are there for checking. A proof here may be organised differently from its Lean counterpart, but it proves the same statement. Standard textbook results are cited rather than reproved. The Lean development proves these too, and the citing remark names the declaration. Results specific to this development are proved in full. In the Lean development, a few steps are machine computations. One is a positivity certificate for four quadratic forms in forty variables, checked by interval arithmetic (Chapter 10). The other is a 37-row chamber certificate, checked by evaluation (Chapter 11). Here both are proved by hand.</p>
+<ul>
+<li>In Chapter 10, symmetry splits each form into blocks of size at most 10. Each block reduces to a few explicit minors with entries in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℚ</mi><mo form="prefix" stretchy="false">(</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbb Q(\sqrt2)</annotation></semantics></math>.</li>
+<li>In Chapter 11, three symmetries reduce the certificate to 26 rows. Each row is a few small-integer comparisons.</li>
+</ul>
+<p>If any step is marked <em>gap</em>, the translation does not yet reproduce it on paper. The marker names the Lean declaration that proves it.</p>
+<h2 id="references-for-this-chapter">References for this chapter</h2>
+<ul>
+<li>M. H. Freedman, <em>The topology of four-dimensional manifolds</em>, J. Differential Geom. 17 (1982), 357–453.</li>
+<li>M. H. Freedman and F. Quinn, <em>Topology of 4-manifolds</em>, Princeton University Press, 1990.</li>
+<li>J. Milnor, <em>On manifolds homeomorphic to the 7-sphere</em>, Ann. of Math. 64 (1956), 399–405.</li>
+<li>S. K. Donaldson and P. B. Kronheimer, <em>The Geometry of Four-Manifolds</em>, Oxford University Press, 1990.</li>
+</ul>
+<footer class="pagefoot">
+Lean source: <a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI" rel="noopener" target="_blank">openai/math @ 231fff3</a>
+(© OpenAI, Apache License 2.0; quoted declaration names and statements are from that repository).
+Lean checks the results these pages attribute to the Lean development. It does not check
+discussion of other manuscripts, such as the infinite families in sketch §8, or remarks marked as
+interpretation. The prose is an unofficial, AI-assisted translation and is not peer reviewed.
+<br/>Translation © 2026 Yongzhong Xu, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>;
+Lean material © OpenAI, <a href="LICENSE-openai-math.txt">Apache License 2.0</a>. <a href="license.html">License details</a>.
+</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme-toggle').onclick=function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nxt=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nxt);localStorage.setItem('s4-theme',nxt);
+  };
+  var toc=document.getElementById('toc');
+  var tt=document.getElementById('toc-toggle');
+  if(!toc){tt.style.display='none';}else{
+    tt.onclick=function(){document.body.classList.toggle('toc-open');};
+    toc.addEventListener('click',function(e){if(e.target.tagName==='A')document.body.classList.remove('toc-open');});
+    var links=[].slice.call(toc.querySelectorAll('a[href^="#"]'));
+    var map={};links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+    var heads=[].slice.call(document.querySelectorAll('main h1[id],main h2[id],main h3[id],main section[id]')).filter(function(h){return map[h.id];});
+    var current=null;
+    function spy(){var y=window.scrollY+90,best=null;
+      for(var i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top+window.scrollY<=y)best=heads[i];else break;}
+      if(best&&map[best.id]!==current){if(current)current.classList.remove('active');current=map[best.id];current.classList.add('active');
+        var r=current.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top||r.bottom>tr.bottom)current.scrollIntoView({block:'center'});}}
+    window.addEventListener('scroll',spy,{passive:true});spy();
+  }
+  var docs=document.querySelectorAll('.topbar .docs a');var here=location.pathname.split('/').pop();
+  docs.forEach(function(a){if(a.getAttribute('href')===here)a.classList.add('here');});
+})();
+</script>
+</body>
+</html>

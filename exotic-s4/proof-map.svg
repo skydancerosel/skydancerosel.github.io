@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="920" height="470" viewBox="0 0 920 470" role="img" aria-label="The proof in three parts: topology shows X is homeomorphic to S4, an invariant vanishes on S4, and the invariant equals 2 on X; together X is exotic." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a8890"/></marker>
+</defs>
+<style>
+.hb{fill:#eef8f8;stroke:#9cc9ce;stroke-width:1.2}
+.ht{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-size:14px;fill:#1a3a3f}
+.hs{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-size:11.5px;fill:#5a8890}
+.hp{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;fill:#1a7a8a}
+.hm{font-family:Georgia,"Times New Roman",serif;font-size:17px;fill:#1a3a3f}
+.hl{stroke:#5a8890;stroke-width:1.3;fill:none}
+</style>
+<!-- column headers -->
+<text class="hp" x="150" y="28" text-anchor="middle">I · TOPOLOGY</text>
+<text class="hp" x="460" y="28" text-anchor="middle">II · THE INVARIANT</text>
+<text class="hp" x="770" y="28" text-anchor="middle">III · THE COMPUTATION</text>
+<!-- Part I -->
+<rect class="hb" x="40" y="44" width="220" height="52" rx="8"/><text class="ht" x="56" y="66">2 · The manifold X</text><text class="hs" x="56" y="84">pants blocks → X(2,0,1) → X(3,4,0)</text>
+<rect class="hb" x="40" y="108" width="220" height="52" rx="8"/><text class="ht" x="56" y="130">3 · Homotopy type</text><text class="hs" x="56" y="148">π₁ = 1 (48 relators), χ = 2</text>
+<rect class="hb" x="40" y="172" width="220" height="52" rx="8"/><text class="ht" x="56" y="194">4 · Handles and towers</text><text class="hs" x="56" y="212">dual spheres, Whitney disks</text>
+<rect class="hb" x="40" y="236" width="220" height="52" rx="8"/><text class="ht" x="56" y="258">5 · Disk embedding</text><text class="hs" x="56" y="276">Bing shrinking ⇒ X ≈ S⁴</text>
+<!-- Part II -->
+<rect class="hb" x="350" y="44" width="220" height="52" rx="8"/><text class="ht" x="366" y="66">6 · Equations and degree</text><text class="hs" x="366" y="84">F⁺ = μ(ψ), Dψ = 0; index 0</text>
+<rect class="hb" x="350" y="108" width="220" height="52" rx="8"/><text class="ht" x="366" y="130">7 · Analysis</text><text class="hs" x="366" y="148">Uhlenbeck, Weitzenböck, Sard–Smale</text>
+<rect class="hb" x="350" y="172" width="220" height="116" rx="8"/><text class="ht" x="366" y="194">8 · Continuation on S⁴</text><text class="hs" x="366" y="214">positive curvature + stratum</text><text class="hs" x="366" y="230">induction + Alexander–Spanier</text><text class="hs" x="366" y="246">trace ⇒ no degree-two</text><text class="hs" x="366" y="262">endpoint on S⁴</text>
+<!-- Part III -->
+<rect class="hb" x="660" y="44" width="220" height="52" rx="8"/><text class="ht" x="676" y="66">9 · Calibrated geometry</text><text class="hs" x="676" y="84">canonical solution on X₁</text>
+<rect class="hb" x="660" y="108" width="220" height="52" rx="8"/><text class="ht" x="676" y="130">10 · Localisation</text><text class="hs" x="676" y="148">all solutions near the canonical one</text>
+<rect class="hb" x="660" y="172" width="220" height="52" rx="8"/><text class="ht" x="676" y="194">11 · Cap, labels, chambers</text><text class="hs" x="676" y="212">one orbit, two marked points</text>
+<rect class="hb" x="660" y="236" width="220" height="52" rx="8"/><text class="ht" x="676" y="258">12 · Across the neck</text><text class="hs" x="676" y="276">marked = full count = 2</text>
+<!-- results -->
+<text class="hm" x="150" y="330" text-anchor="middle">X ≈ S⁴</text>
+<text class="hm" x="460" y="330" text-anchor="middle">S⁴: no degree-two endpoint</text>
+<text class="hm" x="770" y="330" text-anchor="middle">count(X) = 2</text>
+<path class="hl" d="M150,292 L150,312" marker-end="url(#ah)"/>
+<path class="hl" d="M460,292 L460,312" marker-end="url(#ah)"/>
+<path class="hl" d="M770,292 L770,312" marker-end="url(#ah)"/>
+<path class="hl" d="M150,342 C150,380 380,375 440,398" marker-end="url(#ah)"/>
+<path class="hl" d="M460,342 L460,396" marker-end="url(#ah)"/>
+<path class="hl" d="M770,342 C770,380 540,375 480,398" marker-end="url(#ah)"/>
+<rect class="hb" x="290" y="402" width="340" height="56" rx="10" style="stroke:#1a7a8a;stroke-width:1.8"/><text class="ht" x="460" y="426" text-anchor="middle" style="font-weight:700">X is homeomorphic, not diffeomorphic, to S⁴</text><text class="hs" x="460" y="445" text-anchor="middle">exotic_four_sphere_exists · Yamabe/ExoticSphere.lean:40</text>
+</svg>
