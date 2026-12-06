@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>A topologist's guide to the Lean proof of an exotic smooth 4-sphere</title>
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#8a3b12; --accent2:#1d5c8f;
+  --box:#f4f1ea; --thm:#eef3f8; --thm-b:#1d5c8f; --def:#f3f6ef; --def-b:#4b7a2a;
+  --rem:#f6f3f8; --rem-b:#6d4b8a; --lean:#efece5; --code:#f1eee8; --side:#f5f3ee;
+  --font: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono: "SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]){
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20; }}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18.5px;line-height:1.62;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.2rem;padding:.55rem 1.2rem;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:14px}
+.topbar .brand{font-weight:600;color:var(--fg);letter-spacing:.01em}
+.topbar .docs{display:flex;gap:.9rem;flex-wrap:wrap}
+.topbar .docs a{color:var(--muted)} .topbar .docs a.here{color:var(--accent);font-weight:600}
+.topbar .spacer{flex:1}
+.icon{background:none;border:1px solid var(--rule);color:var(--fg);border-radius:6px;padding:.15rem .5rem;cursor:pointer;font-size:15px}
+#toc-toggle{display:none}
+/* layout */
+.layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+.sidebar{position:sticky;top:52px;flex:0 0 290px;height:calc(100vh - 52px);overflow:auto;padding:1.4rem 1rem 3rem 1.4rem;
+  font-family:var(--sans);font-size:13.5px;line-height:1.45;border-right:1px solid var(--rule);background:var(--side)}
+.toc-title{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);margin-bottom:.6rem}
+.sidebar ul{list-style:none;margin:0;padding-left:.8rem} .sidebar>ul{padding-left:0}
+.sidebar li{margin:.18rem 0} .sidebar a{color:var(--fg);opacity:.82;display:block;padding:.05rem .35rem;border-radius:4px}
+.sidebar a:hover{opacity:1;background:var(--box);text-decoration:none}
+.sidebar a.active{opacity:1;color:var(--accent);background:var(--box);font-weight:600}
+main{flex:1;min-width:0;max-width:52rem;margin:0 auto;padding:2.2rem 2.4rem 5rem}
+body:not(:has(.sidebar)) main{max-width:46rem}
+/* titles */
+.titleblock{margin-bottom:2.2rem;border-bottom:1px solid var(--rule);padding-bottom:1.2rem}
+h1.title{font-size:2.15rem;line-height:1.2;margin:.3rem 0 .4rem;font-weight:600}
+.subtitle{color:var(--muted);font-style:italic;margin:0}
+h1,h2,h3,h4{font-family:var(--font);font-weight:600;line-height:1.25;color:var(--fg)}
+main h1{font-size:1.75rem;margin:3.2rem 0 1rem;padding-top:.6rem;border-top:2px solid var(--rule)}
+main h2{font-size:1.38rem;margin:2.4rem 0 .8rem}
+main h3{font-size:1.14rem;margin:1.8rem 0 .6rem;color:var(--accent)}
+main h4{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.7rem 0} li{margin:.25rem 0} ul,ol{padding-left:1.5rem}
+strong{font-weight:650}
+hr{border:none;border-top:1px solid var(--rule);margin:2.4rem 0}
+code{font-family:var(--mono);font-size:.82em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:8px;overflow:auto;font-size:.85em;line-height:1.45}
+pre code{background:none;padding:0}
+a code{color:var(--accent2)}
+/* tables */
+table{border-collapse:collapse;margin:1.2rem 0;font-size:.9em;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.42rem .7rem;text-align:left;vertical-align:top}
+th{font-family:var(--sans);font-size:.82em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--rule)}
+/* math */
+math{font-size:1.04em} math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden;padding:.2rem 0}
+/* blockquotes and callouts */
+blockquote{margin:1.3rem 0;padding:.75rem 1.1rem;background:var(--box);border-left:4px solid var(--rule);border-radius:0 8px 8px 0}
+blockquote p:first-child{margin-top:0} blockquote p:last-child{margin-bottom:0}
+blockquote.exercise{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+blockquote.bigpicture{border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--bg))}
+details{margin:-.6rem 0 1.3rem 1.2rem;font-size:.95em;color:var(--muted)}
+details summary{cursor:pointer;font-family:var(--sans);font-size:.85em;color:var(--accent)}
+details[open]{color:var(--fg)}
+figure{margin:1.6rem auto;text-align:center} figure svg{max-width:100%;height:auto;color:var(--fg)}
+figcaption{font-size:.88em;color:var(--muted);margin-top:.4rem;font-style:italic}
+/* paper environments */
+.theorem,.proposition,.lemma,.corollary{background:var(--thm);border-left:4px solid var(--thm-b)}
+.definition,.construction,.notation{background:var(--def);border-left:4px solid var(--def-b)}
+.remark,.example{background:var(--rem);border-left:4px solid var(--rem-b)}
+.theorem,.proposition,.lemma,.corollary,.definition,.construction,.notation,.remark,.example{
+  position:relative;margin:1.4rem 0;padding:.75rem 1.1rem;border-radius:0 8px 8px 0}
+.theorem>p:first-child,.proposition>p:first-child,.lemma>p:first-child,.corollary>p:first-child{font-style:normal}
+.envhead{font-family:var(--sans);font-weight:650;font-size:.93em;letter-spacing:.01em}
+.envhead a{color:inherit}
+.proof{margin:.4rem 0 1.6rem;padding:0 0 0 1.1rem;border-left:1px dashed var(--rule)}
+.proof>p:first-child>em:first-child{font-family:var(--sans);font-style:normal;font-weight:600;font-size:.9em;color:var(--muted)}
+.lean{display:block;margin:.5rem 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.lean a{display:inline-block;background:var(--lean);border:1px solid var(--rule);border-radius:5px;padding:.02rem .4rem;margin:.12rem .25rem .12rem 0;color:var(--muted)}
+.lean a:hover{color:var(--accent2);border-color:var(--accent2);text-decoration:none}
+.lean::before{content:"Lean ";font-family:var(--sans);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:10px;margin-right:.2rem}
+a.leanref{border-bottom:1px dotted currentColor} a.leanref:hover{text-decoration:none}
+a.xref{font-weight:500}
+.gap{background:#fde8e8;color:#8a1c1c;padding:.05em .35em;border-radius:4px;font-family:var(--sans);font-size:.85em}
+[data-theme=dark] .gap{background:#3a1d1d;color:#f3b0b0}
+.pagefoot{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+/* index page cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1.5rem 0}
+.card{display:block;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:10px;background:var(--box);color:var(--fg)}
+.card:hover{border-color:var(--accent2);text-decoration:none}
+.card b{display:block;font-family:var(--sans);font-size:1rem;margin-bottom:.3rem;color:var(--accent)}
+.card span{font-size:.92em;color:var(--muted)}
+/* responsive */
+@media (max-width:1050px){
+  #toc-toggle{display:inline-block}
+  .sidebar{position:fixed;left:0;top:46px;height:calc(100vh - 46px);z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  body.toc-open .sidebar{transform:none}
+  main{padding:1.5rem 1.2rem 4rem}
+  body{font-size:17.5px}
+  .topbar .docs{display:none}
+}
+@media print{
+  .topbar,.sidebar{display:none} main{max-width:none;padding:0} body{font-size:11pt;background:#fff;color:#000}
+  .theorem,.lemma,.proposition,.corollary,.definition,.remark,.example,blockquote{break-inside:avoid}
+}
+
+/* numbered display equations */
+.eqn{display:flex;align-items:center;gap:1rem;margin:1rem 0}
+.eqn>p:first-child,.eqn>math{flex:1;margin:0}
+.eqno{color:var(--muted,#777);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* index hero figure */
+figure.hero{margin:1.5rem 0 2rem;padding:1rem;border:1px solid var(--rule);border-radius:12px;background:var(--side)}
+figure.hero svg{width:100%;height:auto;display:block}
+figure.hero a{text-decoration:none}
+figure.hero figcaption{text-align:center;font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-top:.4rem}
+
+/* top-of-page notice */
+.notice{font-family:var(--sans);font-size:.85rem;line-height:1.5;color:var(--muted);background:var(--box);
+  border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:.7rem .9rem;margin:0 0 1.4rem}
+.notice b{color:var(--fg)}
+
+.topbar .home{font-family:var(--sans);text-decoration:none;color:var(--muted);margin-right:.6rem}.topbar .home:hover{color:var(--accent)}
+</style>
+<script>
+(function(){var t=localStorage.getItem('s4-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+</head>
+<body class="guide">
+<header class="topbar">
+<a class="home" href="/" title="Yongzhong Xu — research">←</a>
+  <a class="brand" href="index.html">Exotic S⁴ · reading copies</a>
+<nav class="docs">
+<a href="exotic-s4-sketch.html">Sketch</a>
+<a href="exotic-s4-for-graduate-students.html">Graduate</a>
+<a href="exotic-s4-for-mathematicians.html">Mathematicians</a>
+<a href="exotic-s4-paper.html">Paper</a>
+<a href="GUIDE.html">Guide</a>
+</nav>
+<span class="spacer"></span>
+<button aria-label="Contents" class="icon" id="toc-toggle" title="Contents">☰</button>
+<button aria-label="Toggle theme" class="icon" id="theme-toggle" title="Light / dark">◐</button>
+</header>
+<div class="layout">
+<nav aria-label="Contents" class="sidebar" id="toc">
+<div class="toc-title">Contents</div>
+<ul>
+<li><a href="#record-of-the-check-code" id="toc-record-of-the-check-code">0. Record of the check [code]</a></li>
+<li><a href="#size-and-shape-of-the-proof-code" id="toc-size-and-shape-of-the-proof-code">1. Size and shape of the proof [code]</a></li>
+<li><a href="#the-construction-what-the-exotic-manifold-is" id="toc-the-construction-what-the-exotic-manifold-is">2. The construction: what the exotic manifold is</a></li>
+<li><a href="#the-invariant-that-distinguishes-x-from-s⁴" id="toc-the-invariant-that-distinguishes-x-from-s⁴">3. The invariant that distinguishes X from S⁴</a></li>
+<li><a href="#the-steps-a-human-must-understand" id="toc-the-steps-a-human-must-understand">4. The steps a human must understand</a></li>
+<li><a href="#where-the-gauge-theoretic-analysis-is-built-code-with-directory-level-summaries-as-interp" id="toc-where-the-gauge-theoretic-analysis-is-built-code-with-directory-level-summaries-as-interp">5. Where the gauge-theoretic analysis is built [code, with directory-level summaries as interp]</a></li>
+<li><a href="#bottlenecks-the-top-20-declarations-by-how-much-of-the-graph-depends-on-them" id="toc-bottlenecks-the-top-20-declarations-by-how-much-of-the-graph-depends-on-them">6. Bottlenecks: the top 20 declarations by how much of the graph depends on them</a></li>
+<li><a href="#the-six-manuscripts-and-how-they-relate-interp-unless-marked" id="toc-the-six-manuscripts-and-how-they-relate-interp-unless-marked">7. The six manuscripts and how they relate [interp unless marked]</a></li>
+<li><a href="#suggested-reading-order-for-a-topologist-interp" id="toc-suggested-reading-order-for-a-topologist-interp">8. Suggested reading order for a topologist [interp]</a></li>
+<li><a href="#caveats" id="toc-caveats">9. Caveats</a></li>
+<li><a href="#appendix-reproducing" id="toc-appendix-reproducing">Appendix: reproducing</a></li>
+</ul>
+</nav>
+<main id="main">
+<aside class="notice" role="note">
+<b>About these pages.</b> The mathematics and the Lean proof are by OpenAI
+(<a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68" rel="noopener" target="_blank">openai/math</a>,
+commit 231fff3, Apache License 2.0). These reading copies are an independent, unofficial
+translation of that proof into prose. The page author produced them with Claude (Anthropic)
+AI agents. Every Lean file:line pointer has been checked automatically against the source.
+The prose is <b>not peer reviewed</b> and may contain errors of exposition. Where it
+disagrees with the Lean code, the code is authoritative.
+The page author is checking the translation by hand (begun December 2026). Until that is finished, treat these pages as a <b>draft</b>.
+</aside>
+<div class="titleblock">
+<h1 class="title">A topologist's guide to the Lean proof of an exotic smooth 4-sphere</h1>
+</div>
+<p><em>Repository:</em> <code>github.com/openai/math</code>, commit <strong><code>231fff3d84657fd4e36282e32c099d048bbe6b68</code></strong> (merge of PR #7, 4 Dec 2026; the formalization itself is commit <code>14ea6ca</code>). <em>Headline theorem:</em> <code>OAI.Geometry.SmoothPoincare.smooth_dimension_four_false</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean#L71" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">lean/OAI/Geometry/SmoothPoincare.lean:71</a></code>.</p>
+<p><strong>How to read this guide.</strong> Every claim is tagged.</p>
+<ul>
+<li><strong>[code]</strong>: read directly from the Lean source or from the tools’ output at this commit.</li>
+<li><strong>[interp]</strong>: my interpretation. That includes paraphrasing Lean definitions into standard language, judging how code and manuscript correspond, and saying why a step matters.</li>
+</ul>
+<p>I did not check correctness, and nothing here certifies it. The build and the axiom list below are recorded only for reference.</p>
+<p>File paths are relative to <code>lean/</code> in the repository. Line numbers point at the <code>theorem</code>/<code>def</code> keyword line.</p>
+<hr/>
+<h2 id="record-of-the-check-code">0. Record of the check [code]</h2>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toolchain</td>
+<td><code>leanprover/lean4:v4.34.1</code> (pinned in <code>lean-toolchain</code>)</td>
+</tr>
+<tr>
+<td>Build</td>
+<td><code>lake update &amp;&amp; lake exe cache get &amp;&amp; lake build OAI.Geometry.SmoothPoincare</code>: <strong>succeeded</strong>, 6,440 jobs, ~10 min wall-clock on a 16-core Mac</td>
+</tr>
+<tr>
+<td><code>#print axioms</code></td>
+<td><code>'OAI.Geometry.SmoothPoincare.smooth_dimension_four_false' depends on axioms: [propext, Classical.choice, Quot.sound]</code></td>
+</tr>
+<tr>
+<td>Comparator spec</td>
+<td><code>ComparatorChallenges/SmoothPoincare.json</code> permits exactly these three axioms</td>
+</tr>
+</tbody>
+</table>
+<p>The statement being proved is in <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">ComparatorChallenges/SmoothPoincare.lean</a></code>. It is adapted from Mathlib’s <code>PoincareConjecture</code> file:</p>
+<pre><code>def SmoothConjectureFor (n : ℕ) : Prop :=
+  ∀ (M : Type u) [TopologicalSpace M] [T2Space M] [ChartedSpace (ℝ^n) M]
+    [IsManifold (𝓡 n) ∞ M], M ≃ₕ 𝕊ⁿ → Nonempty (M ≃ₘ⟮𝓡 n, 𝓡 n⟯ 𝕊ⁿ)
+theorem smooth_dimension_four_false : ¬ SmoothConjectureFor.{u} 4</code></pre>
+<p>In words: not every Hausdorff smooth 4-manifold homotopy equivalent to S⁴ is diffeomorphic to it.</p>
+<p>The proof (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean#L71" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">SmoothPoincare.lean:71</a></code>) takes the manifold supplied by <code>Yamabe.exotic_four_sphere_exists</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L40" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/ExoticSphere.lean:40</a></code>). That manifold comes with a homeomorphism to S⁴, which gives the required homotopy equivalence. The rest of the proof only lifts universes.</p>
+<p>The intermediate notion is <code>ExoticFourSphere X</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/FourSphere.lean#L20" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/FourSphere.lean:20</a></code>). It is defined as “X is a smooth manifold, X ≃ₜ S⁴, and X has no diffeomorphism to S⁴”. Here S⁴ is the unit sphere in ℝ⁵ with Mathlib’s smooth structure.</p>
+<hr/>
+<h2 id="size-and-shape-of-the-proof-code">1. Size and shape of the proof [code]</h2>
+<p>The dependency graph is the set of constants reachable from the headline theorem through types and proof terms, restricted to declarations in <code>OAI.*</code> modules. Mathlib, core and Batteries are not traversed. Scripts and output are in <code>data/</code>.</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project declarations reachable (raw, including compiler auxiliaries)</td>
+<td><strong>54,007</strong></td>
+</tr>
+<tr>
+<td>User-facing declarations (auxiliaries such as <code>_proof_n</code>, <code>match_n</code>, <code>eq_n</code> merged into their parent)</td>
+<td><strong>45,053</strong> (33,936 theorems, 8,577 defs, 1,162 inductive types/structures, rest constructors etc.)</td>
+</tr>
+<tr>
+<td>Edges (user-facing graph)</td>
+<td>635,336</td>
+</tr>
+<tr>
+<td>Modules (files) touched</td>
+<td>2,518</td>
+</tr>
+<tr>
+<td>Lean lines added by the formalization commit</td>
+<td>~417,000 in 2,546 files (326k in <code>OAI/Yamabe</code>)</td>
+</tr>
+<tr>
+<td>External libraries actually used</td>
+<td><strong>only</strong> Mathlib, Lean core, Batteries. None of the ~25 other pinned packages in <code>lakefile.lean</code> is reachable.</td>
+</tr>
+</tbody>
+</table>
+<p>The graph splits into two nearly disjoint halves. They share only 1,190 of 54,007 raw declarations, mostly manifold basics:</p>
+<ul>
+<li><strong>Topology (“homeomorphic to S⁴”).</strong> 18,179 raw declarations below <code>Surgery.filling_homeomorphic</code>. This half is mostly a <em>formalized topological sphere recognition theorem</em>: Freedman’s theorem for smooth homotopy 4-spheres.</li>
+<li><strong>Gauge theory (“not diffeomorphic”).</strong> 31,983 raw declarations. It has three branches: the geometric input on the manifold, the computation count = 2, and the obstruction on the round S⁴. The count-2 branch and the obstruction branch share 13,123 declarations of common analysis.</li>
+</ul>
+<p>By user-facing declarations per area, the largest are: <code>DifferentialTopology</code> 7,301 · <code>Yamabe.Surgery</code> 6,297 · <code>Yamabe.TorusCap</code> 5,004 · <code>Yamabe.Manifolds</code> 4,888 · <code>Yamabe.Monopole</code> 3,937 · <code>GeometricTopology</code> 2,874 · <code>Yamabe.Localization</code> 2,322 · <code>AlgebraicTopology</code> 2,064 · <code>Yamabe.Continuation</code> 1,833 · <code>Yamabe.Uhlenbeck</code> 1,220.</p>
+<hr/>
+<h2 id="the-construction-what-the-exotic-manifold-is">2. The construction: what the exotic manifold is</h2>
+<p><strong>[code]</strong> The manifold is <code>Yamabe.Surgery.filling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L31" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/FillingCalibration.lean:31</a></code>). Its docstring reads “The closed manifold X(3,4,0) with the specified smooth structure”. It is built in three stages:</p>
+<ol type="1">
+<li><strong><code>blockManifold</code></strong> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/BlockAssembly.lean#L207" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/BlockAssembly.lean:207</a></code>) is a closed smooth 4-manifold. The source describes it as “two glued products of pairs of pants” (P × P, glued along seams). It is built as a smooth quotient by a certified gluing (“StarGlue” atlas descent). It contains a distinguished “arc torus” and an “exceptional corner” torus.</li>
+<li><strong><code>arcFilling</code></strong> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/Manifold.lean#L50" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/ArcTorus/Manifold.lean:50</a></code>) is torus surgery on the arc torus: remove T²×D² and reglue with meridian slope <strong>μ + λ</strong>. The docstring says that “in the notation of the companion manuscript” this is <strong>X(2,0,1)</strong>.</li>
+<li><strong><code>ExceptionalCap.filledManifold</code></strong> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ExceptionalCap/Filling.lean#L39" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/ExceptionalCap/Filling.lean:39</a></code>) is torus surgery at the exceptional corner, “Fill the corner by the p=3 cap instead of the p=2 cap” (<code>surgery</code>, line 28).</li>
+</ol>
+<p>The two attaching maps are recorded explicitly in <code>DoubleFilling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingMarking.lean#L38" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/FillingMarking.lean:38</a></code>); <code>doubleFilling_of_surgery</code> is at :85. In the old corner tube the meridian has slope 2τ + f. The new meridian has slope <strong>3τ + 4c</strong>. Here τ is “a half-turn in z and minus a half-turn in f”. In the input, the surgery data are two tori in a pants-built closed 4-manifold together with two slopes.</p>
+<p><strong>[interp]</strong> This is a torus-surgery (Fintushel–Stern / Luttinger style) construction on a manifold assembled from pieces Σ₀,₃ × Σ₀,₃. One surgery prepares an intermediate manifold, and a second surgery changes the slope at one torus from a “p = 2” to a “p = 3” filling. The gauge-theoretic argument compares these two fillings of the same torus-boundary exterior: <code>PairedFillings</code>, old slope vs new slope. In the code the first surgery is realized geometrically as a <em>Luttinger twist</em> (module docstring of <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/ReferenceGeometry.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ArcTorus/ReferenceGeometry.lean</a></code>).</p>
+<p><strong>Manuscripts.</strong> The closest match is <em>The exact Yamabe invariant of an exotic four-sphere</em> ([E]), §4 and Theorem 4.1. That theorem defines X(m₀,m₁,m₂,m₃) as fillings of a manifold V. V is built from a log-surface core (a blown-up degree-5 del Pezzo with eight boundary faces) plus four “bars”; X is a homotopy sphere iff all |dⱼ| = 1.</p>
+<p><strong>[interp]</strong> The Lean construction is an <em>analogue, not the same manifold description</em>:</p>
+<ul>
+<li>Lean has no del Pezzo core.</li>
+<li>Lean does two surgeries rather than four fillings.</li>
+<li>Lean uses a three-index label, and its slopes have fiber components.</li>
+</ul>
+<p><strong>[code]</strong> The labels “X(3,4,0)”, “X(2,0,1)”, “exceptional corner” and “3τ+4c” occur in none of the six manuscripts or their TeX sources. The “companion manuscript” that Lean’s docstrings cite is not in this release. The repository’s own doc says so (<code>docs/381.md</code>): “The formalized proof differs from the arguments in the accompanying papers.”</p>
+<hr/>
+<h2 id="the-invariant-that-distinguishes-x-from-s⁴">3. The invariant that distinguishes X from S⁴</h2>
+<p><strong>[code]</strong> The invariant is an <strong>absolute count of nonabelian monopoles</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Ingredient</th>
+<th>Lean</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gauge group</td>
+<td><code>CoveringGaugeGroup := (Fin 3 → Sp1) × Circle</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/GaugeCoveringGroup.lean#L15" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Monopole/GaugeCoveringGroup.lean:15</a></code>); <code>SpinGaugeGroup</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/GaugeQuotients.lean#L364" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/GaugeQuotients.lean:364</a></code>) = (Spin(4) × gauge)/±1</td>
+<td>three Sp(1) = SU(2) factors and one U(1), modulo a finite central subgroup</td>
+</tr>
+<tr>
+<td>Spinor fibre</td>
+<td><code>Spinor := EuclideanSpace ℂ Weight</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/SpinorSpace.lean#L18" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/SpinorSpace.lean:18</a></code>)</td>
+<td>20 complex weight coordinates: 8 = 2·2·2 and 12 = 2·3·2</td>
+</tr>
+<tr>
+<td>Equation</td>
+<td><code>structure Equation</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/Equation.lean#L31" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/Equation.lean:31</a></code>): solder form (coframe, hence metric and orientation), rotation connection, and <code>prescription : X → Spinor → 𝔤-valued (anti)self-dual parts</code></td>
+<td>operator = (F⁺_A − prescription(ψ), D_A ψ). The <em>ordinary</em> equation uses Levi-Civita and the moment map μ(ψ).</td>
+</tr>
+<tr>
+<td>Charge</td>
+<td><code>charge</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChernWeil.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChernWeil.lean:85</a></code>), Chern–Weil integral / (−8π²)</td>
+<td>the second Chern numbers of the factors</td>
+</tr>
+<tr>
+<td>Target charge</td>
+<td><code>target</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChargeLattice.lean#L64" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChargeLattice.lean:64</a></code>)</td>
+<td><strong>(−1, −1, −1; 0)</strong></td>
+</tr>
+<tr>
+<td>Index</td>
+<td><code>monopoleIndex</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/ClosedEquations.lean#L36" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/ClosedEquations.lean:36</a></code>); <code>sphere_index</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Index/ClosedIndex.lean#L30" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Index/ClosedIndex.lean:30</a></code>): index = −10 − 2k₀ − 12k₁ + 4k₂</td>
+<td>= 0 at the target</td>
+</tr>
+<tr>
+<td>Count</td>
+<td><code>Fredholm.count</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/ClosedEquations.lean#L56" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/ClosedEquations.lean:56</a></code>)</td>
+<td>absolute value of the oriented Fredholm degree of the gauge-equivariant monopole map, provided <code>HasIntegralCount</code> (:51) holds: index 0 and every gauge transformation preserves orientation. Otherwise it is 0.</td>
+</tr>
+<tr>
+<td>Clean endpoint</td>
+<td><code>DegreeTwoEndpoint</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/DegreeTwo.lean#L33" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">RoundObstruction/DegreeTwo.lean:33</a></code>)</td>
+<td>regular data, coercivity, solution set at the target charge compact and free with count <strong>2</strong>, and <strong>no solutions at any charge strictly below target</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The proof turns on two facts:</p>
+<ul>
+<li><strong>On X:</strong> some equation on X is a <code>DegreeTwoEndpoint</code> (<code>CountTransfer.Calibrated</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean#L70" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/Calibration.lean:70</a></code>; computed in §4, step 6).</li>
+<li><strong>On S⁴:</strong> if X were diffeomorphic to the round S⁴, every <code>DegreeTwoEndpoint</code> would have count 0 (<code>not_degreeTwoEndpoint_of_diffeomorphicSphere</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/RoundContradiction.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">RoundObstruction/RoundContradiction.lean:85</a></code>; §4, step 7).</li>
+</ul>
+<p><strong>[interp]</strong> This is the classical “clean endpoint” mechanism. On a rational homology sphere with b⁺ = 0 the degree is not a priori a diffeomorphism invariant, because reducibles and bubbling can change it. Instead one shows that <em>for these particular charges</em> the degree is invariant along paths, and that it vanishes for a positive-scalar-curvature metric. On X a clean endpoint has degree 2. It differs from [E] and [D] in three ways:</p>
+<ul>
+<li>[E]/[D] use G = SU(2)⁴ with matter (U⊗U⊗U)⊗ℝ³, charge (−1,−1,−1,0), and prove the degree is ±1 mod 3.</li>
+<li>Lean uses a different model: three Sp(1) factors and a <em>circle</em> in place of the fourth SU(2).</li>
+<li>Lean gets the absolute count <strong>2</strong>, not ±1 mod 3.</li>
+</ul>
+<p>None of the papers states this exact invariant.</p>
+<hr/>
+<h2 id="the-steps-a-human-must-understand">4. The steps a human must understand</h2>
+<p>Each step gives the Lean anchor, then the manuscript place, then what it means.</p>
+<h3 id="step-1-the-surgery-manifold-and-its-two-fillings">Step 1: The surgery manifold and its two fillings</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>filling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L31" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/FillingCalibration.lean:31</a></code>), <code>filledManifold</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ExceptionalCap/Filling.lean#L39" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ExceptionalCap/Filling.lean:39</a></code>), <code>arcFilling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/Manifold.lean#L50" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ArcTorus/Manifold.lean:50</a></code>), <code>blockManifold</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/BlockAssembly.lean#L207" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/BlockAssembly.lean:207</a></code>), <code>DoubleFilling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingMarking.lean#L38" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/FillingMarking.lean:38</a></code>).
+<ul>
+<li>The analytic comparison is set up by <code>PairedFillings</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/PairedFillings/TorusBoundary.lean#L22" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">PairedFillings/TorusBoundary.lean:22</a></code>): one exterior with T³ boundary, glued to D²×T² at an “old” and a “new” slope.</li>
+<li><code>CountTransfer</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/FramedEquations.lean#L24" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/FramedEquations.lean:24</a></code>) adds bundles and equations on both fillings.</li>
+</ul></li>
+<li><strong>Manuscript:</strong> [E] §4, Theorem 4.1 (txt l.412). This is an analogue (see §2).</li>
+<li><strong>[interp]</strong> Treat everything downstream as a comparison between the old filling, where the count is computable, and the new filling X(3,4,0) of the same exterior.</li>
+</ul>
+<h3 id="step-2-x-is-homeomorphic-to-s⁴">Step 2: X is homeomorphic to S⁴</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>filling_homeomorphic</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L39" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/FillingCalibration.lean:39</a></code>) is <code>recognize</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/EulerCharacteristic/FillingConnected.lean#L29" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/EulerCharacteristic/FillingConnected.lean:29</a></code>) applied to <code>Holonomy.simplyConnected_filling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/Holonomy/Relations.lean#L495" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/Holonomy/Relations.lean:495</a></code>).
+<ul>
+<li><strong>χ = 2:</strong> <code>blocks</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/EulerCharacteristic/Blocks.lean#L212" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/EulerCharacteristic/Blocks.lean:212</a></code>) gives χ(blockManifold) = 2 by stratifying into corner tori, seams and Bool × Pants × Pants interiors. <code>via_surgeries</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/EulerCharacteristic/DoubleSurgery.lean#L33" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">DoubleSurgery.lean:33</a></code>) shows χ is unchanged by the two torus surgeries.</li>
+<li><strong>π₁ = 1:</strong> proved as “every flat discrete connection on the double filling admits a horizontal section”, by word relations in a path presentation of the exterior.</li>
+<li><strong>Recognition chain:</strong> <code>homeomorphic_of_euler</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/EulerCharacteristic.lean#L31" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/SphereRecognition/EulerCharacteristic.lean:31</a></code>) → <code>homeomorphic_of_H2</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L123" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">SmoothSphere.lean:123</a></code>) → <code>homotopy_of_H2</code> (:105) and <code>homeomorphic_of_homotopy</code> (:93).</li>
+</ul></li>
+<li><strong>Manuscript:</strong> [E] Theorem 4.1 (χ = 2, H₁) and [E] l.47 / [D] l.513, which simply cite Freedman.</li>
+<li><strong>[interp]</strong> Same statement as the papers, but a very different proof. The papers invoke Freedman; the Lean code <em>proves</em> the smooth-homotopy-sphere case of Freedman’s theorem (step 2′). About 40% of the whole graph lies here.</li>
+</ul>
+<h3 id="step-2-the-formalized-topological-sphere-recognition-optional">Step 2′: The formalized topological sphere recognition (optional)</h3>
+<ul>
+<li><strong>Lean [code]:</strong>
+<ul>
+<li><code>homeomorphic_of_disk_extensions</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L70" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/SphereRecognition/SmoothSphere.lean:70</a></code>) puts a punctured Morse function on X. This gives a cobordism with only 2-handles over S³ (<code>SphereTrace</code>). It then uses <code>recognize_doubled_level</code> (:35), a Schoenflies-type step, and <code>SphereEngulfing.sphere_iff_sphere_chart</code>.</li>
+<li><code>recognize_doubled_level</code> is <code>sphere_recognition_of_handle_moves</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/MiddleReduction.lean#L125" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">DifferentialTopology/Handles/MiddleReduction.lean:125</a></code>) fed three principles:
+<ol type="1">
+<li>handle slides;</li>
+<li>finger moves, which make the common exterior of the dual sphere families π₁-null;</li>
+<li>a topological Whitney move, <code>whitney_move_of_tower_filling</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/WhitneyDisk/Reduction.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Handles/WhitneyDisk/Reduction.lean:85</a></code>), fed by <code>fill_tower_disk</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/CommonExterior/Existence.lean#L43" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Handles/CommonExterior/Existence.lean:43</a></code>).</li>
+</ol></li>
+<li>A <code>Tower</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/Towers.lean#L17" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Handles/Towers.lean:17</a></code>) is a finite tree of framed surface stages with optional caps. The capping pattern used is [uncapped, uncapped, partially capped, partially capped].</li>
+<li>Towers are realized to arbitrary finite depth: <code>TowerModel.arbitraryDepth_of_compressionCriterion</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/TowerModel/Existence.lean#L65" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TowerModel/Existence.lean:65</a></code>) and <code>exists_realization_at_depth</code> (<code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/TowerModel/Realization.lean#L200" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TowerModel/Realization.lean:200</a></code>).</li>
+<li>The limit is taken by a nested-decomposition argument with a relative Bing shrinking criterion, <code>BingCondition</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/Shrinking/BingCriterion.lean#L37" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/Shrinking/BingCriterion.lean:37</a></code>).</li>
+</ul></li>
+<li><strong>Manuscript:</strong> none. All six papers cite Freedman.</li>
+<li><strong>[interp]</strong> This is the disk embedding theorem in the π₁-null setting, proved by finite-height capped towers and decomposition-space shrinking. It is closer to the Freedman–Quinn presentation than to Casson handles. A topologist does <strong>not</strong> need this to understand why X is exotic, but it is where the “homeomorphic” half lives. I did not trace the shrinking combinatorics in detail, so I cannot say which published proof it follows step by step.</li>
+</ul>
+<h3 id="step-3-the-equations-the-charge-and-the-index">Step 3: The equations, the charge and the index</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>Equation</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/Equation.lean#L31" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/Equation.lean:31</a></code>), <code>CoveringGaugeGroup</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/GaugeCoveringGroup.lean#L15" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/GaugeCoveringGroup.lean:15</a></code>), <code>Spinor</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/SpinorSpace.lean#L18" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/SpinorSpace.lean:18</a></code>), <code>charge</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChernWeil.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChernWeil.lean:85</a></code>), <code>target</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChargeLattice.lean#L64" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChargeLattice.lean:64</a></code>), <code>sphere_index</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Index/ClosedIndex.lean#L30" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Index/ClosedIndex.lean:30</a></code>): index = −10 − 2k₀ − 12k₁ + 4k₂, so 0 at (−1,−1,−1).</li>
+<li><strong>Manuscript:</strong> [E] §2 (equations, d(q*) = 0, eq. 2.5), [D] §2. [E] Prop 5.2 gives the cyclic reduction to SU(2)×S¹.</li>
+<li><strong>[interp]</strong> Same architecture as the papers: generalized Seiberg–Witten / Pidstrigach–Haydys equations with a quadratic moment map, at a charge of virtual dimension 0. Different gauge group and matter.</li>
+</ul>
+<h3 id="step-4-the-count-is-a-well-defined-fredholm-degree">Step 4: The count is a well-defined Fredholm degree</h3>
+<ul>
+<li><strong>Lean [code]:</strong>
+<ul>
+<li>Configuration space <code>ConfigurationSpace</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/Configuration.lean#L33" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/Configuration.lean:33</a></code>): affine Sobolev space at fixed high order, <code>baseOrder = 16</code>.</li>
+<li>Monopole map <code>monopoleMap</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/MonopoleMap.lean#L28" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/MonopoleMap.lean:28</a></code>); slices <code>Free.exists_slice</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/Slice.lean#L144" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/Slice.lean:144</a></code>); Fredholmness <code>monopoleMap_fredholm</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/SobolevIsolation.lean#L137" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/SobolevIsolation.lean:137</a></code>).</li>
+<li>Degree <code>Degree.degree</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/GaugeDegree.lean#L147" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/GaugeDegree.lean:147</a></code>). It is defined by choice as the signed orbit count of any transverse problem homotopic to the given one.</li>
+<li>Well-definedness comes from three results: transversality (<code>residual_regular</code>, a sliced Sard–Smale, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/SardSmale.lean#L126" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/SardSmale.lean:126</a></code>), homotopy invariance (<code>HomotopicData.degree_eq</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/SignedDegree.lean#L46" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/SignedDegree.lean:46</a></code>), and orientations (<code>DetOrientation</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/DeterminantOrientation.lean#L27" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/DeterminantOrientation.lean:27</a></code>; gauge transformations preserve orientation via <code>chi_gaugeAutomorphism_eq_one_of_spherical</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Index/SphericalSign.lean#L30" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Index/SphericalSign.lean:30</a></code>).</li>
+<li><code>count</code> and <code>HasIntegralCount</code>: <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/ClosedEquations.lean#L56" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/ClosedEquations.lean:56</a></code>, <code>:51</code>.</li>
+</ul></li>
+<li><strong>Manuscript:</strong> [D] §4, the opening of “clean endpoint” (txt l.441); [D] §7 (coherent orientations).</li>
+<li><strong>[interp]</strong> The moduli space is never built as a manifold. Everything is a gauge-equivariant Fredholm map on a Banach space, with a degree counted over the orbit space of a compact, free, isolated zero set. Because <code>degree</code> is defined via <code>Classical.epsilon</code>, it means what the definition says only through the invariance theorems above. That is where to look to see the definition is not vacuous.</li>
+</ul>
+<h3 id="step-5-the-geometry-on-x-that-makes-the-count-computable">Step 5: The geometry on X that makes the count computable</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>filling_calibration : Localization.GeometricInput filling</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L50" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/FillingCalibration.lean:50</a></code>) is built from:
+<ul>
+<li><code>exists_reference</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ReferenceExists.lean#L606" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ReferenceExists.lean:606</a></code>), a family of almost-Kähler (“calibrated”) geometries on X(2,0,1) of volume 8π², with uniform torsion, weight and sector bounds;</li>
+<li><code>ArcTorus.exists_initialReference</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/ReferenceGeometry.lean#L297" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ArcTorus/ReferenceGeometry.lean:297</a></code>), the Luttinger twist;</li>
+<li><code>BlockGeometry.exists_pack</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/BlockGeometry/Existence.lean#L12" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/BlockGeometry/Existence.lean:12</a></code>), the base geometry on P×P blocks.</li>
+<li>Then a tube of size about e^{−R} is drilled at the exceptional corner to join old and new fillings by a <code>GeometryPath</code>.</li>
+</ul>
+<code>Localization.count_transfer_hypotheses</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Localization/CountTransfer.lean#L625" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Localization/CountTransfer.lean:625</a></code>) turns this geometry into analytic hypotheses: compactness, isolation, no lower-charge solutions, holonomy windows, restriction estimates. The pointwise substitute for Weitzenböck on calibrated regions is <code>Calibration.coefficients_good</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/CalibrationExistence.lean#L302" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/CalibrationExistence.lean:302</a></code>). “Calibrated” here means a <code>TwistedAlmostKahler</code> structure (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/AlmostKahlerDef.lean#L38" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/AlmostKahlerDef.lean:38</a></code>), with the equation modified there (<code>HybridGeometry</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Localization/HybridGeometry.lean#L37" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Localization/HybridGeometry.lean:37</a></code>).</li>
+<li><strong>Manuscript:</strong> [E] §6, Prop 6.1 (calibration estimate, l.1094) and Cor 6.2 (charge and local convergence, l.1210); [E] §8, Prop 8.1 (metrics on the filled manifold).</li>
+<li><strong>[interp]</strong> Same strategy as [E]: make a canonical spinor parallel on most of the manifold by modifying the equation on almost-Kähler regions, then show every solution concentrates near the canonical orbit away from a thin region near the surgery torus. Constants and statements differ.</li>
+</ul>
+<h3 id="step-6-the-count-on-x-is-2">Step 6: The count on X is 2</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>CountTransfer.calibrated_of_transfer</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean#L180" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/Calibration.lean:180</a></code>) uses <code>count_two</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/DegreeTwo.lean#L70" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/DegreeTwo.lean:70</a></code>), which uses <code>TorusCap.exceptional_filling_degree</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/ExceptionalFilling.lean#L45" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TorusCap/ExceptionalFilling.lean:45</a></code>).
+<ul>
+<li><strong>Where 2 comes from:</strong> the module docstring of <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/Marking/NeighborhoodLaw.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TorusCap/Marking/NeighborhoodLaw.lean</a></code> says that at the canonical end of the opening on the <em>old</em> filling there is exactly one gauge orbit. Marking it by a cap frame gives <strong>two</strong> points, because a gauge symmetry preserves the marking without respecting the cap frame up to null-homotopy. That symmetry preserves orientation, so the points add (<code>degree</code>, :140).</li>
+<li><strong>Transport to the new filling:</strong> <code>markedCount_eq_transmissionDegree</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/Marking/MarkedCount.lean#L413" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TorusCap/Marking/MarkedCount.lean:413</a></code>) and a “cigar” transmission family move the marked count to the exterior and then to the new slope.</li>
+<li><strong>Upgrade to a full count:</strong> on the new filling, which is a topological sphere, bundles are classified by charge, the gauge action preserves orientation, and the index is 0. That gives <code>count? = some 2</code> (<code>Calibration.lean</code>, <code>certificate_of_count</code>).</li>
+</ul></li>
+<li><strong>Manuscript:</strong> [E] §7, Thm 7.1 (Dirichlet cutting, l.1300); [E] §8, Prop 8.2 (factorization); [E] §10, Thm 10.3 (degree ±1 mod 3, l.2871).</li>
+<li><strong>[interp]</strong> The <em>mechanism</em> matches [E]: cut along a torus collar where solutions are near-canonical, and reduce the closed degree to relative degrees on the pieces. The <em>computation</em> differs. [E] uses polygons, a square reduction and a ℤ/3 symmetry to get ±1 mod 3. Lean computes an absolute count 2 by a marked count on the old cap transported across the slope change. <strong>This is the single most important step to understand, and the one with no manuscript counterpart.</strong></li>
+</ul>
+<h3 id="step-7-a-diffeomorphism-to-s⁴-would-force-the-count-to-be-0">Step 7: A diffeomorphism to S⁴ would force the count to be 0</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>Calibrated.not_diffeomorphic_sphere</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean#L190" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/Calibration.lean:190</a></code>) applies <code>not_degreeTwoEndpoint_of_diffeomorphicSphere</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/RoundContradiction.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">RoundObstruction/RoundContradiction.lean:85</a></code>). Assuming a diffeomorphism to the round S⁴:
+<ol type="1">
+<li>Deform the given equation to the <em>ordinary</em> equation for the round metric.</li>
+<li>Bound spinors uniformly along the path by the maximum principle.</li>
+<li><code>no_round_solutions</code> (:66): scalar curvature ≥ 0 and the Weitzenböck formula (<code>vanish_of_scalar_nonneg</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/SpinorLaplacian.lean#L245" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/SpinorLaplacian.lean:245</a></code>) give ψ = 0 and F⁺ = 0. An ASD connection has charge ≥ 0 on each factor (<code>charge_nonneg_of_Fplus_zero</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChargeSplitting.lean#L326" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChargeSplitting.lean:326</a></code>), which is impossible at charge ≤ (−1,−1,−1). So there are no solutions at the round end, even at lower charges.</li>
+<li><code>Continuation.count_zero</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/PathComparison.lean#L307" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/PathComparison.lean:307</a></code>) concludes that the count at the start is 0. Bubbling is handled by stratifying by charge, using Uhlenbeck compactness with charge drop (<code>solution_compact</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/ChargeDrop.lean#L213" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/ChargeDrop.lean:213</a></code>). Lower strata are empty at t = 0 and all strata are empty at t = 1. Reducible (circle-fixed) loci are handled by <code>split_compare</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/FixedLocusSplitting.lean#L205" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/FixedLocusSplitting.lean:205</a></code>), using vanishing of odd rational cohomology of the free configuration quotient on S⁴ (<code>even_config</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/ConfigurationVanishing.lean#L65" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/ConfigurationVanishing.lean:65</a></code>).</li>
+<li>2 ≠ 0.</li>
+</ol></li>
+<li><strong>Manuscript:</strong> [D] Thm 4.1(1) (every clean endpoint has degree ν(X), l.451) and Cor 4.2 (l.472); [E] §1.3 and §3, Prop 3.1.</li>
+<li><strong>[interp]</strong> Lean proves only the special case it needs: invariance along <em>one</em> path, ending at a PSC metric on the putative standard sphere. It uses a direct stratified-continuation argument instead of [D]’s cylindrical ends, trees, stabilization and polynomial ν. It proves no Yamabe or ‖R⁻‖ bound.</li>
+</ul>
+<h3 id="step-8-assembly">Step 8: Assembly</h3>
+<ul>
+<li><strong>Lean [code]:</strong> <code>filling_has_degree_two_and_is_exotic</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L28" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/ExoticSphere.lean:28</a></code>) combines steps 2, 5, 6 and 7. Then <code>exotic_four_sphere_exists</code> (:40) and the headline (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean#L71" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Geometry/SmoothPoincare.lean:71</a></code>).</li>
+<li><strong>Manuscript:</strong> [E] Theorem 1.1 and [D] Theorem 1.1 reach the same conclusion by other routes.</li>
+</ul>
+<hr/>
+<h2 id="where-the-gauge-theoretic-analysis-is-built-code-with-directory-level-summaries-as-interp">5. Where the gauge-theoretic analysis is built [code, with directory-level summaries as interp]</h2>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Directory</th>
+<th>Main declarations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configurations, Sobolev gauge group, slices</td>
+<td><code>Yamabe/Gauge</code>, <code>Yamabe/Sobolev</code></td>
+<td><code>ConfigurationSpace</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/Configuration.lean#L33" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/Configuration.lean:33</a></code>), <code>SobolevGaugeGroup</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/SobolevGroup.lean#L36" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/SobolevGroup.lean:36</a></code>), <code>configurationAction</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/ConfigurationAction.lean#L315" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/ConfigurationAction.lean:315</a></code>), <code>Free.exists_slice</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/Slice.lean#L144" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/Slice.lean:144</a></code>)</td>
+</tr>
+<tr>
+<td>Monopole map / “moduli space”</td>
+<td><code>Yamabe/Gauge</code>, <code>Yamabe/Fredholm</code>, <code>Yamabe/Monopole</code></td>
+<td><code>monopoleMap</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Gauge/MonopoleMap.lean#L28" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Gauge/MonopoleMap.lean:28</a></code>), <code>sobolevLocus</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/RestrictedGaugeGroup.lean#L47" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/RestrictedGaugeGroup.lean:47</a></code>), <code>Degree.IsolatedLocus</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/GaugeDegree.lean#L59" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/GaugeDegree.lean:59</a></code>)</td>
+</tr>
+<tr>
+<td>Fredholm theory, index</td>
+<td><code>Yamabe/Elliptic</code>, <code>Yamabe/Fredholm</code>, <code>Yamabe/Index</code>, <code>Analysis/Fredholm</code></td>
+<td><code>monopoleMap_fredholm</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/SobolevIsolation.lean#L137" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/SobolevIsolation.lean:137</a></code>), <code>monopoleIndex</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/ClosedEquations.lean#L36" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/ClosedEquations.lean:36</a></code>), <code>sphere_index</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Index/ClosedIndex.lean#L30" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Index/ClosedIndex.lean:30</a></code>)</td>
+</tr>
+<tr>
+<td>Compactness</td>
+<td><code>Yamabe/Uhlenbeck</code>, <code>Yamabe/Continuation</code></td>
+<td><code>Uhlenbeck.compact</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Uhlenbeck/Compactness.lean#L464" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Uhlenbeck/Compactness.lean:464</a></code>), ε-regularity and removable singularities <code>LocalCompactness.estimates</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Uhlenbeck/LocalCompactness.lean#L568" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Uhlenbeck/LocalCompactness.lean:568</a></code>), charge drop <code>solution_compact</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/ChargeDrop.lean#L213" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/ChargeDrop.lean:213</a></code>), maximum-principle spinor bound <code>Equation.bound_at_max</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/SpinorLaplacian.lean#L212" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/SpinorLaplacian.lean:212</a></code>)</td>
+</tr>
+<tr>
+<td>Transversality, degree</td>
+<td><code>Yamabe/Degree</code>, <code>Analysis/Sard</code></td>
+<td><code>residual_regular</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/SardSmale.lean#L126" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/SardSmale.lean:126</a></code>), <code>degree</code> / <code>absoluteDegree</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/GaugeDegree.lean#L147" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/GaugeDegree.lean:147</a></code>, <code>:170</code>), <code>HomotopicData.degree_eq</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/SignedDegree.lean#L46" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/SignedDegree.lean:46</a></code>)</td>
+</tr>
+<tr>
+<td>Orientations</td>
+<td><code>Yamabe/Fredholm</code>, <code>Yamabe/Gauge</code>, <code>Yamabe/Index</code></td>
+<td><code>DetOrientation</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Fredholm/DeterminantOrientation.lean#L27" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Fredholm/DeterminantOrientation.lean:27</a></code>), <code>chi_gaugeAutomorphism_eq_one_of_spherical</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Index/SphericalSign.lean#L30" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Index/SphericalSign.lean:30</a></code>)</td>
+</tr>
+<tr>
+<td>Chern–Weil, Weitzenböck</td>
+<td><code>Yamabe/Clutching</code>, <code>Yamabe/Dirac</code>, <code>Yamabe/Monopole</code></td>
+<td><code>charge</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChernWeil.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChernWeil.lean:85</a></code>), <code>charge_nonneg_of_Fplus_zero</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Clutching/ChargeSplitting.lean#L326" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Clutching/ChargeSplitting.lean:326</a></code>), <code>vanish_of_scalar_nonneg</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Monopole/SpinorLaplacian.lean#L245" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Monopole/SpinorLaplacian.lean:245</a></code>)</td>
+</tr>
+<tr>
+<td>Localization near the canonical orbit, cutting and gluing</td>
+<td><code>Yamabe/Localization</code>, <code>Yamabe/TorusCap</code>, <code>Yamabe/Boundary</code></td>
+<td><code>count_transfer_hypotheses</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Localization/CountTransfer.lean#L625" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Localization/CountTransfer.lean:625</a></code>), <code>exceptional_filling_degree</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/ExceptionalFilling.lean#L45" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TorusCap/ExceptionalFilling.lean:45</a></code>)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="bottlenecks-the-top-20-declarations-by-how-much-of-the-graph-depends-on-them">6. Bottlenecks: the top 20 declarations by how much of the graph depends on them</h2>
+<p><strong>Method [code].</strong> I used the dominator tree of the user-facing graph, rooted at the headline theorem. <code>dominated(v)</code> is the number of declarations u such that <em>every</em> dependency path from the headline to u passes through v. It measures how much of the proof is reachable only through</p>
+<ol start="22" type="a">
+<li>Near-duplicate links of a chain (a child dominating ≥ 95% of what its parent dominates) are merged into one entry and listed after “chain”. The headline and its wrapper <code>exotic_four_sphere_exists</code> dominate 100% and are omitted.</li>
+</ol>
+<p>Shared infrastructure such as <code>Monopole.Equation</code> (2,264 dependents) does not appear: it is used by several branches, so it dominates little. The full table, with dependents, dependencies and path fraction per declaration, is in <code>data/declarations.tsv</code>.</p>
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Declaration</th>
+<th>Location</th>
+<th>dominated</th>
+<th>% of graph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Yamabe.filling_has_degree_two_and_is_exotic</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L28" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/ExoticSphere.lean:28</a></code></td>
+<td>39,098</td>
+<td>86.8</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Yamabe.Surgery.filling_homeomorphic</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L39" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/FillingCalibration.lean:39</a></code></td>
+<td>13,005</td>
+<td>28.9</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Yamabe.Surgery.ExceptionalCap.recognize</code> (chain: <code>homeomorphic_of_euler</code>, <code>homeomorphic_of_H2</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/EulerCharacteristic/FillingConnected.lean#L29" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/EulerCharacteristic/FillingConnected.lean:29</a></code></td>
+<td>12,349</td>
+<td>27.4</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>GeometricTopology.SphereRecognition.homeomorphic_of_homotopy</code> (chain: <code>homeomorphic_of_disk_extensions</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L93" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/SphereRecognition/SmoothSphere.lean:93</a></code></td>
+<td>10,199</td>
+<td>22.6</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>GeometricTopology.SphereRecognition.recognize_doubled_level</code></td>
+<td><code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L35" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">SmoothSphere.lean:35</a></code></td>
+<td>7,693</td>
+<td>17.1</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>Yamabe.Localization.count_transfer_hypotheses</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Localization/CountTransfer.lean#L625" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Localization/CountTransfer.lean:625</a></code></td>
+<td>4,608</td>
+<td>10.2</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Yamabe.Surgery.filling_calibration</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean#L50" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/FillingCalibration.lean:50</a></code></td>
+<td>4,413</td>
+<td>9.8</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>DifferentialTopology.Handles.CommonExterior.fill_tower_disk</code> (chain: <code>exists_filling_of_normalization</code>, <code>transfer_from_compactification</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/CommonExterior/Existence.lean#L43" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">DifferentialTopology/Handles/CommonExterior/Existence.lean:43</a></code></td>
+<td>3,861</td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>Yamabe.Surgery.exists_reference</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ReferenceExists.lean#L606" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/ReferenceExists.lean:606</a></code></td>
+<td>3,528</td>
+<td>7.8</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>Yamabe.CountTransfer.Calibrated.not_diffeomorphic_sphere</code> (chain: <code>RoundObstruction.not_degreeTwoEndpoint_of_diffeomorphicSphere</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean#L190" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/CountTransfer/Calibration.lean:190</a></code></td>
+<td>2,977</td>
+<td>6.6</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>Yamabe.CountTransfer.calibrated_of_transfer</code> (chain: <code>count_two</code>, <code>TorusCap.exceptional_filling_degree</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean#L180" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/CountTransfer/Calibration.lean:180</a></code></td>
+<td>2,951</td>
+<td>6.6</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>Yamabe.Continuation.count_zero</code> (chain: <code>DegreeComparison.count_zero</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/PathComparison.lean#L307" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Continuation/PathComparison.lean:307</a></code></td>
+<td>2,805</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>Yamabe.Surgery.ArcTorus.exists_initialReference</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/ReferenceGeometry.lean#L297" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/ArcTorus/ReferenceGeometry.lean:297</a></code></td>
+<td>2,535</td>
+<td>5.6</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>Yamabe.Surgery.ArcTorus.exists_restored</code> (chain: <code>Restoration.exists_restored_calibration</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ArcTorus/Restoration.lean#L13" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/ArcTorus/Restoration.lean:13</a></code></td>
+<td>2,107</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>Yamabe.Localization.eventually_transfer_hypotheses</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Localization/CountTransfer.lean#L602" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Localization/CountTransfer.lean:602</a></code></td>
+<td>2,098</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>DifferentialTopology.Handles.TowerModel.arbitraryDepth_of_compressionCriterion</code> (chain: <code>exists_scaled_realization</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/TowerModel/Existence.lean#L65" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">DifferentialTopology/Handles/TowerModel/Existence.lean:65</a></code></td>
+<td>1,955</td>
+<td>4.3</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>Yamabe.Surgery.BlockGeometry.exists_pack</code> (chain: <code>block_construction</code>)</td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/BlockGeometry/Existence.lean#L12" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Surgery/BlockGeometry/Existence.lean:12</a></code></td>
+<td>1,538</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>DifferentialTopology.Handles.TowerModel.exists_realization_at_depth</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/DifferentialTopology/Handles/TowerModel/Realization.lean#L200" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">DifferentialTopology/Handles/TowerModel/Realization.lean:200</a></code></td>
+<td>1,452</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>Yamabe.Uhlenbeck.LocalCompactness.estimates</code></td>
+<td><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Uhlenbeck/LocalCompactness.lean#L568" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Uhlenbeck/LocalCompactness.lean:568</a></code></td>
+<td>1,005</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>GeometricTopology.SphereRecognition.homotopy_of_H2</code></td>
+<td><code>…/<a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L105" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">SmoothSphere.lean:105</a></code></td>
+<td>972</td>
+<td>2.2</td>
+</tr>
+</tbody>
+</table>
+<p>All names carry the <code>OAI.</code> prefix. Paths are under <code>lean/OAI/</code>.</p>
+<h3 id="plain-mathematics-descriptions">Plain-mathematics descriptions</h3>
+<p>In each entry the first sentence is the formal content <strong>[code]</strong>; the rest is <strong>[interp]</strong> unless marked.</p>
+<ol type="1">
+<li><p><strong><code>filling_has_degree_two_and_is_exotic</code>.</strong> The surgery manifold admits the double-filling description, carries an equation with absolute monopole count 2, and is homeomorphic but not diffeomorphic to S⁴. This is where the topological half (2) and the gauge-theoretic half (6, 7, 10, 11) meet. It is the main theorem in mathematical form, and everything else is below it. Only the χ/π₁ topology, the geometric input and the count are needed. The exoticness is a one-line contradiction between “count 2” and “count 0 on any smooth S⁴”.</p></li>
+<li><p><strong><code>filling_homeomorphic</code>.</strong> X(3,4,0) is homeomorphic to S⁴. Its proof passes simple connectivity of the filling to the recognition theorem. It is the sole route from the construction to the word “homeomorphic”, and it carries the entire formalized Freedman-type theory. A reader who accepts Freedman’s theorem can treat it as “π₁ = 1 and χ = 2”.</p></li>
+<li><p><strong><code>recognize</code></strong> (with <code>homeomorphic_of_euler</code>, <code>homeomorphic_of_H2</code>). A simply connected closed smooth 4-manifold with χ = 2 is homeomorphic to S⁴. Rationally χ = 2 + b₂ by Poincaré duality, so b₂ = 0. Integral H₂ then vanishes since H₁ = 0, and the homotopy-sphere recognition applies. Here χ = 2 is computed by stratifying the block manifold and checking that the two torus surgeries preserve χ.</p></li>
+<li><p><strong><code>homeomorphic_of_homotopy</code></strong> (with <code>homeomorphic_of_disk_extensions</code>). A closed smooth 4-manifold homotopy equivalent to S⁴ is homeomorphic to it. The homotopy equivalence is used only to get π₀ = π₁ = π₂ = 0. The proof puts a Morse function on X minus a ball: the bottom level is S³, and only 2-handles are attached in the middle. It shows the top level is S³, then uses a Schoenflies step and an “engulfing chart” criterion (X ≅ S⁴ iff X minus a point contains an open ℝ⁴ chart engulfing a chart sphere). This is the smooth-homotopy-sphere case of Freedman’s theorem, stated in general and not just for this X <strong>[code]</strong>.</p></li>
+<li><p><strong><code>recognize_doubled_level</code>.</strong> In a cobordism from S³ built from two families of 2-handles with simply connected top, the top is homeomorphic to S³. It is assembled from three principles: handle slides make the attaching spheres algebraically dual; finger moves make the common exterior π₁-null; a <em>topological</em> Whitney move cancels the intersections. This is the h-cobordism-style core of the 4-dimensional topological argument. Smooth Whitney disks are replaced by topological ones obtained from towers (8, 16, 18).</p></li>
+<li><p><strong><code>count_transfer_hypotheses</code>.</strong> From <code>GeometricInput X</code> (step 5’s family of calibrated geometries) it derives <code>AdmitsTransfer X</code>. That is: for all small tolerances ρ, ε there is a two-filling stage whose new filling is X and which satisfies all analytic hypotheses — compactness, isolation of the canonical solution, emptiness below target charge, holonomy windows on the cap, and restriction estimates. It is the bridge from Riemannian geometry to monopole analysis, and every energy and localization estimate on X passes through it. It is the analogue of [E] Prop 6.1 and Cor 6.2.</p></li>
+<li><p><strong><code>filling_calibration</code>.</strong> X(3,4,0) carries, for every tolerance and all large depth parameters R, a path of “hybrid” geometries joining the old filling X(2,0,1) to X. The geometries are almost-Kähler on most of the manifold, have uniform constants, and the surgery is done in a tube of size ~e^{−R}. This is the only place where the <em>specific</em> manifold enters the gauge theory. Everything after it is about an abstract stage satisfying hypotheses.</p></li>
+<li><p><strong><code>fill_tower_disk</code></strong> (and chain). A framed circle in ℂ² that bounds an admissible tower (stages: uncapped, uncapped, partially capped, partially capped), with the tower inside an open set U, bounds a topological 2-disk in U. More precisely, some homeomorphism of ℂ², standard near the circle, carries the standard disk into U. The proof works in the one-point compactification S⁴ and a “protected region”. This is the formal substitute for Freedman’s disk embedding theorem in the π₁-null setting.</p></li>
+<li><p><strong><code>exists_reference</code>.</strong> There is a uniform constant B such that for every tolerance η and all large R, the intermediate manifold X(2,0,1) has a family of fully almost-Kähler geometries with these properties: total volume 8π²; weight and torsion bounds; a nonlinear “sign” Poincaré inequality on the ±ω double cover; small error outside explicit sectors; and a fixed local model at the exceptional corner, of radius independent of R. Uniformity in R is what lets the drilling of step 7 happen at a scale tending to zero. Its role matches [E] §8 (cusp metrics, torus collars).</p></li>
+<li><p><strong><code>Calibrated.not_diffeomorphic_sphere</code></strong> (with <code>not_degreeTwoEndpoint_of_diffeomorphicSphere</code>). If X has a calibrated count of 2, then X is not diffeomorphic to the round S⁴. Assuming a diffeomorphism, it deforms to the round metric, where Weitzenböck with R ≥ 0 and the sign of the charge leave no solutions. Continuation (12) then forces count 0. This is the “invariant vanishes on the standard sphere” half of the argument.</p></li>
+<li><p><strong><code>calibrated_of_transfer</code></strong> (with <code>count_two</code>, <code>exceptional_filling_degree</code>). On a topological sphere X that admits a transfer stage, the equation on X is a clean endpoint with absolute count 2, uniquely at the canonical bundle. The value 2 comes from the old cap. There, one gauge orbit is marked twice, because an orientation-preserving gauge symmetry preserves the marking but not the cap frame. It is transported through the exterior to the new slope by a transmission (boundary-value interpolation) family. This is the computation of the invariant on X.</p></li>
+<li><p><strong><code>Continuation.count_zero</code>.</strong> Given a path of equations with a uniform spinor bound, no lower-charge solutions at the start, none at or below target at the end, and a compact, free, integral solution set at the start, the start count is 0. The proof compactifies the path family by charge strata with Uhlenbeck charge drop. Lower strata are empty at both ends, and reducible (circle-fixed) strata are handled by an odd-cohomology vanishing on S⁴. It is the formal version of “clean endpoints have equal degree”, in the special case needed.</p></li>
+<li><p><strong><code>exists_initialReference</code>.</strong> It produces the reference geometry on X(2,0,1) from the block geometry by a Luttinger twist on a restored band around the arc torus. The geometry descends to the block manifold with only ±ω defined. Outside explicit sectors the torsion stays below η, and at the exceptional corner the geometry is a product of two pinched collars. This is the geometric realization of the first torus surgery (slope μ+λ).</p></li>
+<li><p><strong><code>exists_restored</code>.</strong> It modifies the block geometry on a band around the arc torus so that, on a plateau, it is exactly (cusp metric) × (hyperbolic pair-of-pants metric). That product form is what the Luttinger twist in 13 needs.</p></li>
+<li><p><strong><code>eventually_transfer_hypotheses</code>.</strong> Once the depth parameter is large enough, any “localized path” satisfies all five clauses of the stage hypotheses: compatibility, the opening on the old filling, endpoint conditions on the new one, the holonomy bound, and exterior and restriction estimates. This is the analytic core of 6: closed estimates and seam “production” lemmas combined by a filter (eventually-in-R) argument.</p></li>
+<li><p><strong><code>arbitraryDepth_of_compressionCriterion</code>.</strong> If tower supports can be displaced into any neighbourhood by compactly supported homeomorphisms (the “compression criterion”), then towers admit replacement steps of arbitrary finite depth. Each step is an n-fold iterated cut of a solid torus whose children again carry towers. This is the finite “reimbedding” input to the infinite shrinking construction behind 8.</p></li>
+<li><p><strong><code>exists_pack</code>.</strong> The block manifold (two glued P × P) carries a family of signed almost-Kähler structures with these properties: uniform weight and torsion bounds; torsion ratio ≤ 0.8; small torsion outside bounded sectors; compatibility up to sign across seams; product-of-pinched-collars form at the exceptional corner; and cusp × pants form on the arc band. It is the bottom of the geometric tower (17 → 14 → 13 → 9 → 7). In [E] the analogous geometry comes from a complete Kähler–Einstein metric on a log surface; Lean builds it by hand from hyperbolic pants.</p></li>
+<li><p><strong><code>exists_realization_at_depth</code>.</strong> A tower whose stages follow a given pattern can be realized as an iterated torus cut of depth n. Every child sits in a disjoint neighbourhood inside U, uniformly in the collar parametrization. The proof is induction on depth. It is the inductive engine behind 16.</p></li>
+<li><p><strong><code>Uhlenbeck.LocalCompactness.estimates</code>.</strong> For the augmented monopole system there is an energy threshold ε &gt; 0 below which two things hold. Families of solutions on a ball can be gauged to converge smoothly (ε-regularity). Solutions on a punctured ball extend across the puncture after a gauge change (removable singularities). Every compactness statement in the proof goes through it: the endpoint isolation on X, charge drop in 12, and rescaled regularity in localization.</p></li>
+<li><p><strong><code>homotopy_of_H2</code>.</strong> A simply connected closed 4-manifold with H₂(X;ℤ) = 0 is homotopy equivalent to S⁴, via the map collapsing the complement of a chart ball. This is Hurewicz + Whitehead, formalized through singular and local homology. It connects the χ computation to the recognition theorem.</p></li>
+</ol>
+<hr/>
+<h2 id="the-six-manuscripts-and-how-they-relate-interp-unless-marked">7. The six manuscripts and how they relate [interp unless marked]</h2>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Manuscript</th>
+<th>Relation to the Lean proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[E]</td>
+<td><em>The exact Yamabe invariant of an exotic four-sphere</em></td>
+<td><strong>Closest.</strong> Torus-filling construction (§4), monopole equations (§2), calibration and localization (§6), cutting (§7–8). The final computation (§10, ±1 mod 3) and the Yamabe bounds are <em>not</em> what Lean does. <code>docs/381.md</code> [code] names this paper as the model for the construction.</td>
+</tr>
+<tr>
+<td>[D]</td>
+<td><em>Polynomial monopole degrees and infinitely many exotic four-spheres</em></td>
+<td>Supplies the clean-endpoint framework (Thm 4.1(1), Cor 4.2) and the PSC vanishing. Lean formalizes only a one-path special case; there is no polynomiality and no infinitude.</td>
+</tr>
+<tr>
+<td>[K]</td>
+<td><em>Exotic four-spheres detected by Khovanov homology</em></td>
+<td>An independent proof (skein lasagna modules). Not used. Its “arc torus” names an unrelated algebraic object [code].</td>
+</tr>
+<tr>
+<td>[S]</td>
+<td><em>Gluing, sweep operators and skein width in dimension four</em></td>
+<td>Khovanov gluing machinery. Not used.</td>
+</tr>
+<tr>
+<td>[2K]</td>
+<td><em>A smoothly knotted two-sphere with infinite cyclic knot group</em></td>
+<td>Related only in spirit (pants-built pieces). Not used.</td>
+</tr>
+<tr>
+<td>[C]</td>
+<td><em>The connected-sum monoid of smooth homotopy four-spheres</em></td>
+<td>Uses [D] and [E] plus Khovanov theory. Not used.</td>
+</tr>
+</tbody>
+</table>
+<p>Manuscripts are in <code>preprints/&lt;title&gt;-December-4-2026/paper.pdf</code>. The txt line numbers cited above refer to <code>pdftotext -layout</code> output, so they are approximate locators.</p>
+<hr/>
+<h2 id="suggested-reading-order-for-a-topologist-interp">8. Suggested reading order for a topologist [interp]</h2>
+<ol type="1">
+<li><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/FourSphere.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/FourSphere.lean</a></code> and <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/ExoticSphere.lean</a></code>: the whole argument in 40 lines.</li>
+<li><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/DegreeTwo.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">RoundObstruction/DegreeTwo.lean</a></code> and <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/RoundContradiction.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">RoundObstruction/RoundContradiction.lean</a></code>: what the invariant is and why it vanishes on S⁴.</li>
+<li><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/ExceptionalCap/Filling.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/ExceptionalCap/Filling.lean</a></code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingMarking.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/FillingMarking.lean</a></code> (module docstring: the two slopes) and <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Surgery/FillingCalibration.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Surgery/FillingCalibration.lean</a></code>.</li>
+<li><code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/CountTransfer/Calibration.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">CountTransfer/Calibration.lean</a></code>, then the docstring of <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/Marking/NeighborhoodLaw.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">TorusCap/Marking/NeighborhoodLaw.lean</a></code>: why the count is 2.</li>
+<li>Only then the analysis (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Degree/GaugeDegree.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Degree/GaugeDegree.lean</a></code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/PathComparison.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Continuation/PathComparison.lean</a></code>) and, if wanted, the topological recognition (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/SphereRecognition/SmoothSphere.lean</a></code>).</li>
+</ol>
+<h2 id="caveats">9. Caveats</h2>
+<ul>
+<li>The descriptions in §4 and §6 come from reading statements, docstrings and proof outlines, partly with help from automated readers whose reports I spot-checked against the source. Paragraph-level paraphrases of 100-line Lean structures are necessarily lossy.</li>
+<li>The dominator ranking measures <em>exclusive</em> dependence. Heavily shared infrastructure (the equation, Sobolev spaces, the degree) is essential but ranks low by construction. See the <code>dependents</code> column in <code>data/declarations.tsv</code> for that view.</li>
+<li>The graph counts declarations reachable through proof terms. Some reachable declarations may be used only inside proofs of side facts. Every declaration is counted equally regardless of size.</li>
+</ul>
+<h2 id="appendix-reproducing">Appendix: reproducing</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/openai/math <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> math <span class="kw">&amp;&amp;</span> <span class="fu">git</span> checkout 231fff3d84657fd4e36282e32c099d048bbe6b68</span>
+<span id="cb2-2"><a aria-hidden="true" href="#cb2-2" tabindex="-1"></a><span class="bu">cd</span> lean <span class="kw">&amp;&amp;</span> <span class="ex">lake</span> update <span class="kw">&amp;&amp;</span> <span class="ex">lake</span> exe cache get <span class="kw">&amp;&amp;</span> <span class="ex">lake</span> build OAI.Geometry.SmoothPoincare</span>
+<span id="cb2-3"><a aria-hidden="true" href="#cb2-3" tabindex="-1"></a><span class="ex">lake</span> env lean <span class="at">--run</span> /path/to/exotic-s4-guide/data/DepGraph.lean   <span class="co"># writes graph.tsv (~5 min)</span></span>
+<span id="cb2-4"><a aria-hidden="true" href="#cb2-4" tabindex="-1"></a><span class="ex">python</span> <span class="at">-I</span> /path/to/exotic-s4-guide/data/analyze.py                <span class="co"># dominators, path fractions → analysis.json</span></span></code></pre></div>
+<p>Both scripts have their output and input directory hard-coded near the top (<code>out</code> in <code>DepGraph.lean</code>, <code>SP</code> in <code>analyze.py</code>); point them at a directory of your choice first. <code>analyze.py</code> needs <code>networkx</code>.</p>
+<p><code>data/</code> also contains <code>graph.tsv.gz</code> (nodes with module and line, edges), <code>declarations.tsv</code> (per-declaration metrics) and <code>axioms.txt</code>.</p>
+<footer class="pagefoot">
+Lean source: <a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI" rel="noopener" target="_blank">openai/math @ 231fff3</a>
+(© OpenAI, Apache License 2.0; quoted declaration names and statements are from that repository).
+Lean checks the results these pages attribute to the Lean development. It does not check
+discussion of other manuscripts, such as the infinite families in sketch §8, or remarks marked as
+interpretation. The prose is an unofficial, AI-assisted translation and is not peer reviewed.
+</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme-toggle').onclick=function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nxt=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nxt);localStorage.setItem('s4-theme',nxt);
+  };
+  var toc=document.getElementById('toc');
+  var tt=document.getElementById('toc-toggle');
+  if(!toc){tt.style.display='none';}else{
+    tt.onclick=function(){document.body.classList.toggle('toc-open');};
+    toc.addEventListener('click',function(e){if(e.target.tagName==='A')document.body.classList.remove('toc-open');});
+    var links=[].slice.call(toc.querySelectorAll('a[href^="#"]'));
+    var map={};links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+    var heads=[].slice.call(document.querySelectorAll('main h1[id],main h2[id],main h3[id],main section[id]')).filter(function(h){return map[h.id];});
+    var current=null;
+    function spy(){var y=window.scrollY+90,best=null;
+      for(var i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top+window.scrollY<=y)best=heads[i];else break;}
+      if(best&&map[best.id]!==current){if(current)current.classList.remove('active');current=map[best.id];current.classList.add('active');
+        var r=current.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top||r.bottom>tr.bottom)current.scrollIntoView({block:'center'});}}
+    window.addEventListener('scroll',spy,{passive:true});spy();
+  }
+  var docs=document.querySelectorAll('.topbar .docs a');var here=location.pathname.split('/').pop();
+  docs.forEach(function(a){if(a.getAttribute('href')===here)a.classList.add('here');});
+})();
+</script>
+</body>
+</html>

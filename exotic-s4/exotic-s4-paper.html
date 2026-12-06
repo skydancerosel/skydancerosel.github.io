@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>An exotic smooth structure on the 4-sphere</title>
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#8a3b12; --accent2:#1d5c8f;
+  --box:#f4f1ea; --thm:#eef3f8; --thm-b:#1d5c8f; --def:#f3f6ef; --def-b:#4b7a2a;
+  --rem:#f6f3f8; --rem-b:#6d4b8a; --lean:#efece5; --code:#f1eee8; --side:#f5f3ee;
+  --font: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono: "SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]){
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20; }}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18.5px;line-height:1.62;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.2rem;padding:.55rem 1.2rem;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:14px}
+.topbar .brand{font-weight:600;color:var(--fg);letter-spacing:.01em}
+.topbar .docs{display:flex;gap:.9rem;flex-wrap:wrap}
+.topbar .docs a{color:var(--muted)} .topbar .docs a.here{color:var(--accent);font-weight:600}
+.topbar .spacer{flex:1}
+.icon{background:none;border:1px solid var(--rule);color:var(--fg);border-radius:6px;padding:.15rem .5rem;cursor:pointer;font-size:15px}
+#toc-toggle{display:none}
+/* layout */
+.layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+.sidebar{position:sticky;top:52px;flex:0 0 290px;height:calc(100vh - 52px);overflow:auto;padding:1.4rem 1rem 3rem 1.4rem;
+  font-family:var(--sans);font-size:13.5px;line-height:1.45;border-right:1px solid var(--rule);background:var(--side)}
+.toc-title{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);margin-bottom:.6rem}
+.sidebar ul{list-style:none;margin:0;padding-left:.8rem} .sidebar>ul{padding-left:0}
+.sidebar li{margin:.18rem 0} .sidebar a{color:var(--fg);opacity:.82;display:block;padding:.05rem .35rem;border-radius:4px}
+.sidebar a:hover{opacity:1;background:var(--box);text-decoration:none}
+.sidebar a.active{opacity:1;color:var(--accent);background:var(--box);font-weight:600}
+main{flex:1;min-width:0;max-width:52rem;margin:0 auto;padding:2.2rem 2.4rem 5rem}
+body:not(:has(.sidebar)) main{max-width:46rem}
+/* titles */
+.titleblock{margin-bottom:2.2rem;border-bottom:1px solid var(--rule);padding-bottom:1.2rem}
+h1.title{font-size:2.15rem;line-height:1.2;margin:.3rem 0 .4rem;font-weight:600}
+.subtitle{color:var(--muted);font-style:italic;margin:0}
+h1,h2,h3,h4{font-family:var(--font);font-weight:600;line-height:1.25;color:var(--fg)}
+main h1{font-size:1.75rem;margin:3.2rem 0 1rem;padding-top:.6rem;border-top:2px solid var(--rule)}
+main h2{font-size:1.38rem;margin:2.4rem 0 .8rem}
+main h3{font-size:1.14rem;margin:1.8rem 0 .6rem;color:var(--accent)}
+main h4{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.7rem 0} li{margin:.25rem 0} ul,ol{padding-left:1.5rem}
+strong{font-weight:650}
+hr{border:none;border-top:1px solid var(--rule);margin:2.4rem 0}
+code{font-family:var(--mono);font-size:.82em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:8px;overflow:auto;font-size:.85em;line-height:1.45}
+pre code{background:none;padding:0}
+a code{color:var(--accent2)}
+/* tables */
+table{border-collapse:collapse;margin:1.2rem 0;font-size:.9em;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.42rem .7rem;text-align:left;vertical-align:top}
+th{font-family:var(--sans);font-size:.82em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--rule)}
+/* math */
+math{font-size:1.04em} math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden;padding:.2rem 0}
+/* blockquotes and callouts */
+blockquote{margin:1.3rem 0;padding:.75rem 1.1rem;background:var(--box);border-left:4px solid var(--rule);border-radius:0 8px 8px 0}
+blockquote p:first-child{margin-top:0} blockquote p:last-child{margin-bottom:0}
+blockquote.exercise{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+blockquote.bigpicture{border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--bg))}
+details{margin:-.6rem 0 1.3rem 1.2rem;font-size:.95em;color:var(--muted)}
+details summary{cursor:pointer;font-family:var(--sans);font-size:.85em;color:var(--accent)}
+details[open]{color:var(--fg)}
+figure{margin:1.6rem auto;text-align:center} figure svg{max-width:100%;height:auto;color:var(--fg)}
+figcaption{font-size:.88em;color:var(--muted);margin-top:.4rem;font-style:italic}
+/* paper environments */
+.theorem,.proposition,.lemma,.corollary{background:var(--thm);border-left:4px solid var(--thm-b)}
+.definition,.construction,.notation{background:var(--def);border-left:4px solid var(--def-b)}
+.remark,.example{background:var(--rem);border-left:4px solid var(--rem-b)}
+.theorem,.proposition,.lemma,.corollary,.definition,.construction,.notation,.remark,.example{
+  position:relative;margin:1.4rem 0;padding:.75rem 1.1rem;border-radius:0 8px 8px 0}
+.theorem>p:first-child,.proposition>p:first-child,.lemma>p:first-child,.corollary>p:first-child{font-style:normal}
+.envhead{font-family:var(--sans);font-weight:650;font-size:.93em;letter-spacing:.01em}
+.envhead a{color:inherit}
+.proof{margin:.4rem 0 1.6rem;padding:0 0 0 1.1rem;border-left:1px dashed var(--rule)}
+.proof>p:first-child>em:first-child{font-family:var(--sans);font-style:normal;font-weight:600;font-size:.9em;color:var(--muted)}
+.lean{display:block;margin:.5rem 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.lean a{display:inline-block;background:var(--lean);border:1px solid var(--rule);border-radius:5px;padding:.02rem .4rem;margin:.12rem .25rem .12rem 0;color:var(--muted)}
+.lean a:hover{color:var(--accent2);border-color:var(--accent2);text-decoration:none}
+.lean::before{content:"Lean ";font-family:var(--sans);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:10px;margin-right:.2rem}
+a.leanref{border-bottom:1px dotted currentColor} a.leanref:hover{text-decoration:none}
+a.xref{font-weight:500}
+.gap{background:#fde8e8;color:#8a1c1c;padding:.05em .35em;border-radius:4px;font-family:var(--sans);font-size:.85em}
+[data-theme=dark] .gap{background:#3a1d1d;color:#f3b0b0}
+.pagefoot{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+/* index page cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1.5rem 0}
+.card{display:block;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:10px;background:var(--box);color:var(--fg)}
+.card:hover{border-color:var(--accent2);text-decoration:none}
+.card b{display:block;font-family:var(--sans);font-size:1rem;margin-bottom:.3rem;color:var(--accent)}
+.card span{font-size:.92em;color:var(--muted)}
+/* responsive */
+@media (max-width:1050px){
+  #toc-toggle{display:inline-block}
+  .sidebar{position:fixed;left:0;top:46px;height:calc(100vh - 46px);z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  body.toc-open .sidebar{transform:none}
+  main{padding:1.5rem 1.2rem 4rem}
+  body{font-size:17.5px}
+  .topbar .docs{display:none}
+}
+@media print{
+  .topbar,.sidebar{display:none} main{max-width:none;padding:0} body{font-size:11pt;background:#fff;color:#000}
+  .theorem,.lemma,.proposition,.corollary,.definition,.remark,.example,blockquote{break-inside:avoid}
+}
+
+/* numbered display equations */
+.eqn{display:flex;align-items:center;gap:1rem;margin:1rem 0}
+.eqn>p:first-child,.eqn>math{flex:1;margin:0}
+.eqno{color:var(--muted,#777);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* index hero figure */
+figure.hero{margin:1.5rem 0 2rem;padding:1rem;border:1px solid var(--rule);border-radius:12px;background:var(--side)}
+figure.hero svg{width:100%;height:auto;display:block}
+figure.hero a{text-decoration:none}
+figure.hero figcaption{text-align:center;font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-top:.4rem}
+
+/* top-of-page notice */
+.notice{font-family:var(--sans);font-size:.85rem;line-height:1.5;color:var(--muted);background:var(--box);
+  border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:.7rem .9rem;margin:0 0 1.4rem}
+.notice b{color:var(--fg)}
+
+.topbar .home{font-family:var(--sans);text-decoration:none;color:var(--muted);margin-right:.6rem}.topbar .home:hover{color:var(--accent)}
+</style>
+<script>
+(function(){var t=localStorage.getItem('s4-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+</head>
+<body class="paper">
+<header class="topbar">
+<a class="home" href="/" title="Yongzhong Xu — research">←</a>
+  <a class="brand" href="index.html">Exotic S⁴ · reading copies</a>
+<nav class="docs">
+<a href="exotic-s4-sketch.html">Sketch</a>
+<a href="exotic-s4-for-graduate-students.html">Graduate</a>
+<a href="exotic-s4-for-mathematicians.html">Mathematicians</a>
+<a href="exotic-s4-paper.html">Paper</a>
+<a href="GUIDE.html">Guide</a>
+</nav>
+<span class="spacer"></span>
+<button aria-label="Contents" class="icon" id="toc-toggle" title="Contents">☰</button>
+<button aria-label="Toggle theme" class="icon" id="theme-toggle" title="Light / dark">◐</button>
+</header>
+<div class="layout">
+<main id="main">
+<aside class="notice" role="note">
+<b>About these pages.</b> The mathematics and the Lean proof are by OpenAI
+(<a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68" rel="noopener" target="_blank">openai/math</a>,
+commit 231fff3, Apache License 2.0). These reading copies are an independent, unofficial
+translation of that proof into prose. The page author produced them with Claude (Anthropic)
+AI agents. Every Lean file:line pointer has been checked automatically against the source.
+The prose is <b>not peer reviewed</b> and may contain errors of exposition. Where it
+disagrees with the Lean code, the code is authoritative.
+The page author is checking the translation by hand (begun December 2026). Until that is finished, treat these pages as a <b>draft</b>.
+</aside>
+<div class="titleblock">
+<h1 class="title">An exotic smooth structure on the 4-sphere</h1>
+<p class="subtitle">A self-contained account of the Lean formalisation in openai/math</p>
+</div>
+<p><strong>Abstract.</strong> We construct a closed smooth 4-manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> that is homeomorphic but not diffeomorphic to the 4-sphere. The smooth Poincaré conjecture therefore fails in dimension four. We build <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> by explicit surgery on a block manifold made of pairs of pants. We show that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is a simply connected homology sphere, and the disk embedding theorem then identifies it with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> topologically. For the smooth statement we define a gauge-theoretic count for a hyperkähler moment-map equation with gauge group <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><mo>×</mo><mi mathvariant="normal">U</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">⟨</mo><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo form="postfix" stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">(\mathrm{Sp}(1)^3\times \mathrm{U}(1))/\langle k_1,k_2\rangle</annotation></semantics></math>. A continuation and stratum-induction argument shows that the standard <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math> has no degree-two endpoint for this count. On <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> we compute a calibrated count of absolute degree two. To do so we localise near a canonical solution on a calibrated reference geometry, solve a cap problem with marked points and chambers, and transmit the count across a long neck.</p>
+<p><strong>About this text.</strong> This paper is an unofficial translation of a formal proof. The mathematics and the Lean development are by OpenAI: <a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI" rel="noopener" target="_blank"><code>openai/math</code></a>, commit <code>231fff3</code>, Apache License 2.0. Lean checks the formal proof down to the axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Every numbered definition and result here corresponds to declarations in that development.</p>
+<ul>
+<li><strong>The Lean notes.</strong> Each result carries a <strong>Lean</strong> note in the margin, linking to the declaration that proves it. All 6,983 of these file:line pointers have been checked automatically against the source.</li>
+<li><strong>How the prose was written.</strong> The prose was produced with Claude (Anthropic) AI agents under the page author’s direction. It aims to be complete on its own: results specialised to this development are proved in full, and standard textbook results are cited. The few machine computations in the formal proof are written out so that they can be checked by hand.</li>
+<li><strong>What Lean does not check.</strong> Lean does not check the prose itself. Remarks marked <em>(Interpretation.)</em> and comparisons with the literature are also outside the formal proof.</li>
+<li><strong>Status.</strong> The text is <strong>not peer reviewed</strong> and may contain errors of exposition. Where it disagrees with the Lean code, the code is authoritative.</li>
+</ul>
+<p><strong>How to read.</strong></p>
+<ul>
+<li>Chapter 1 states the main theorem and the plan of proof.</li>
+<li>Chapters 2–5 are topology: the construction of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and its recognition as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>.</li>
+<li>Chapters 6–8 define the invariant and show that it vanishes in degree two on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mn>4</mn></msup><annotation encoding="application/x-tex">S^4</annotation></semantics></math>.</li>
+<li>Chapters 9–12 compute the invariant on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>.</li>
+</ul>
+<p>The three parts depend on one another only through the interface results listed at the start of each chapter. They can be read in any order.</p>
+<p><strong>Conventions.</strong> Manifolds are smooth (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mi>∞</mi></msup><annotation encoding="application/x-tex">C^\infty</annotation></semantics></math>), Hausdorff and second countable, unless stated otherwise. “Homeomorphic” and “diffeomorphic” are unoriented. Results are numbered within each chapter by a single counter. Equations are numbered <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mi>.</mi><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(N.k)</annotation></semantics></math>.</p>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="exotic-s4-paper-ch01.html">Introduction</a></li>
+<li><a href="exotic-s4-paper-ch02.html">The manifold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></a></li>
+<li><a href="exotic-s4-paper-ch03.html">The homotopy type of X</a></li>
+<li><a href="exotic-s4-paper-ch04.html">Recognition I: handles, Whitney disks and towers</a></li>
+<li><a href="exotic-s4-paper-ch05.html">Recognition II: the disk embedding theorem and X ≈ S⁴</a></li>
+<li><a href="exotic-s4-paper-ch06.html">The equations and the invariant</a></li>
+<li><a href="exotic-s4-paper-ch07.html">Analytic foundations: compactness and vanishing</a></li>
+<li><a href="exotic-s4-paper-ch08.html">No degree-two endpoint on S⁴</a></li>
+<li><a href="exotic-s4-paper-ch09.html">Calibrated geometries on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>1</mn></msub><annotation encoding="application/x-tex">X_1</annotation></semantics></math></a></li>
+<li><a href="exotic-s4-paper-ch10.html">Localisation near the canonical solution</a></li>
+<li><a href="exotic-s4-paper-ch11.html">The cap problem, labels and chambers</a></li>
+<li><a href="exotic-s4-paper-ch12.html">Across the neck; assembly</a></li>
+</ol>
+<footer class="pagefoot">
+Lean source: <a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI" rel="noopener" target="_blank">openai/math @ 231fff3</a>
+(© OpenAI, Apache License 2.0; quoted declaration names and statements are from that repository).
+Lean checks the results these pages attribute to the Lean development. It does not check
+discussion of other manuscripts, such as the infinite families in sketch §8, or remarks marked as
+interpretation. The prose is an unofficial, AI-assisted translation and is not peer reviewed.
+</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme-toggle').onclick=function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nxt=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nxt);localStorage.setItem('s4-theme',nxt);
+  };
+  var toc=document.getElementById('toc');
+  var tt=document.getElementById('toc-toggle');
+  if(!toc){tt.style.display='none';}else{
+    tt.onclick=function(){document.body.classList.toggle('toc-open');};
+    toc.addEventListener('click',function(e){if(e.target.tagName==='A')document.body.classList.remove('toc-open');});
+    var links=[].slice.call(toc.querySelectorAll('a[href^="#"]'));
+    var map={};links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+    var heads=[].slice.call(document.querySelectorAll('main h1[id],main h2[id],main h3[id],main section[id]')).filter(function(h){return map[h.id];});
+    var current=null;
+    function spy(){var y=window.scrollY+90,best=null;
+      for(var i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top+window.scrollY<=y)best=heads[i];else break;}
+      if(best&&map[best.id]!==current){if(current)current.classList.remove('active');current=map[best.id];current.classList.add('active');
+        var r=current.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top||r.bottom>tr.bottom)current.scrollIntoView({block:'center'});}}
+    window.addEventListener('scroll',spy,{passive:true});spy();
+  }
+  var docs=document.querySelectorAll('.topbar .docs a');var here=location.pathname.split('/').pop();
+  docs.forEach(function(a){if(a.getAttribute('href')===here)a.classList.add('here');});
+})();
+</script>
+</body>
+</html>

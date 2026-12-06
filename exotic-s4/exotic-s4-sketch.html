@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>The exotic four-sphere in one sitting</title>
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#8a3b12; --accent2:#1d5c8f;
+  --box:#f4f1ea; --thm:#eef3f8; --thm-b:#1d5c8f; --def:#f3f6ef; --def-b:#4b7a2a;
+  --rem:#f6f3f8; --rem-b:#6d4b8a; --lean:#efece5; --code:#f1eee8; --side:#f5f3ee;
+  --font: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono: "SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]){
+  --bg:#16181c; --fg:#e3e1dc; --muted:#9aa0a8; --rule:#2c3036; --accent:#e39a6b; --accent2:#7fb6e6;
+  --box:#1d2025; --thm:#1a2430; --thm-b:#5b9bd5; --def:#1c251a; --def-b:#86b35f;
+  --rem:#221d28; --rem-b:#a888c7; --lean:#22252b; --code:#23262c; --side:#1a1c20; }}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18.5px;line-height:1.62;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1.2rem;padding:.55rem 1.2rem;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:14px}
+.topbar .brand{font-weight:600;color:var(--fg);letter-spacing:.01em}
+.topbar .docs{display:flex;gap:.9rem;flex-wrap:wrap}
+.topbar .docs a{color:var(--muted)} .topbar .docs a.here{color:var(--accent);font-weight:600}
+.topbar .spacer{flex:1}
+.icon{background:none;border:1px solid var(--rule);color:var(--fg);border-radius:6px;padding:.15rem .5rem;cursor:pointer;font-size:15px}
+#toc-toggle{display:none}
+/* layout */
+.layout{display:flex;align-items:flex-start;max-width:1500px;margin:0 auto}
+.sidebar{position:sticky;top:52px;flex:0 0 290px;height:calc(100vh - 52px);overflow:auto;padding:1.4rem 1rem 3rem 1.4rem;
+  font-family:var(--sans);font-size:13.5px;line-height:1.45;border-right:1px solid var(--rule);background:var(--side)}
+.toc-title{font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);margin-bottom:.6rem}
+.sidebar ul{list-style:none;margin:0;padding-left:.8rem} .sidebar>ul{padding-left:0}
+.sidebar li{margin:.18rem 0} .sidebar a{color:var(--fg);opacity:.82;display:block;padding:.05rem .35rem;border-radius:4px}
+.sidebar a:hover{opacity:1;background:var(--box);text-decoration:none}
+.sidebar a.active{opacity:1;color:var(--accent);background:var(--box);font-weight:600}
+main{flex:1;min-width:0;max-width:52rem;margin:0 auto;padding:2.2rem 2.4rem 5rem}
+body:not(:has(.sidebar)) main{max-width:46rem}
+/* titles */
+.titleblock{margin-bottom:2.2rem;border-bottom:1px solid var(--rule);padding-bottom:1.2rem}
+h1.title{font-size:2.15rem;line-height:1.2;margin:.3rem 0 .4rem;font-weight:600}
+.subtitle{color:var(--muted);font-style:italic;margin:0}
+h1,h2,h3,h4{font-family:var(--font);font-weight:600;line-height:1.25;color:var(--fg)}
+main h1{font-size:1.75rem;margin:3.2rem 0 1rem;padding-top:.6rem;border-top:2px solid var(--rule)}
+main h2{font-size:1.38rem;margin:2.4rem 0 .8rem}
+main h3{font-size:1.14rem;margin:1.8rem 0 .6rem;color:var(--accent)}
+main h4{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.7rem 0} li{margin:.25rem 0} ul,ol{padding-left:1.5rem}
+strong{font-weight:650}
+hr{border:none;border-top:1px solid var(--rule);margin:2.4rem 0}
+code{font-family:var(--mono);font-size:.82em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);padding:.9rem 1rem;border-radius:8px;overflow:auto;font-size:.85em;line-height:1.45}
+pre code{background:none;padding:0}
+a code{color:var(--accent2)}
+/* tables */
+table{border-collapse:collapse;margin:1.2rem 0;font-size:.9em;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.42rem .7rem;text-align:left;vertical-align:top}
+th{font-family:var(--sans);font-size:.82em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--rule)}
+/* math */
+math{font-size:1.04em} math[display=block]{margin:1rem 0;overflow-x:auto;overflow-y:hidden;padding:.2rem 0}
+/* blockquotes and callouts */
+blockquote{margin:1.3rem 0;padding:.75rem 1.1rem;background:var(--box);border-left:4px solid var(--rule);border-radius:0 8px 8px 0}
+blockquote p:first-child{margin-top:0} blockquote p:last-child{margin-bottom:0}
+blockquote.exercise{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+blockquote.bigpicture{border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--bg))}
+details{margin:-.6rem 0 1.3rem 1.2rem;font-size:.95em;color:var(--muted)}
+details summary{cursor:pointer;font-family:var(--sans);font-size:.85em;color:var(--accent)}
+details[open]{color:var(--fg)}
+figure{margin:1.6rem auto;text-align:center} figure svg{max-width:100%;height:auto;color:var(--fg)}
+figcaption{font-size:.88em;color:var(--muted);margin-top:.4rem;font-style:italic}
+/* paper environments */
+.theorem,.proposition,.lemma,.corollary{background:var(--thm);border-left:4px solid var(--thm-b)}
+.definition,.construction,.notation{background:var(--def);border-left:4px solid var(--def-b)}
+.remark,.example{background:var(--rem);border-left:4px solid var(--rem-b)}
+.theorem,.proposition,.lemma,.corollary,.definition,.construction,.notation,.remark,.example{
+  position:relative;margin:1.4rem 0;padding:.75rem 1.1rem;border-radius:0 8px 8px 0}
+.theorem>p:first-child,.proposition>p:first-child,.lemma>p:first-child,.corollary>p:first-child{font-style:normal}
+.envhead{font-family:var(--sans);font-weight:650;font-size:.93em;letter-spacing:.01em}
+.envhead a{color:inherit}
+.proof{margin:.4rem 0 1.6rem;padding:0 0 0 1.1rem;border-left:1px dashed var(--rule)}
+.proof>p:first-child>em:first-child{font-family:var(--sans);font-style:normal;font-weight:600;font-size:.9em;color:var(--muted)}
+.lean{display:block;margin:.5rem 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.lean a{display:inline-block;background:var(--lean);border:1px solid var(--rule);border-radius:5px;padding:.02rem .4rem;margin:.12rem .25rem .12rem 0;color:var(--muted)}
+.lean a:hover{color:var(--accent2);border-color:var(--accent2);text-decoration:none}
+.lean::before{content:"Lean ";font-family:var(--sans);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:10px;margin-right:.2rem}
+a.leanref{border-bottom:1px dotted currentColor} a.leanref:hover{text-decoration:none}
+a.xref{font-weight:500}
+.gap{background:#fde8e8;color:#8a1c1c;padding:.05em .35em;border-radius:4px;font-family:var(--sans);font-size:.85em}
+[data-theme=dark] .gap{background:#3a1d1d;color:#f3b0b0}
+.pagefoot{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--rule);font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+/* index page cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1.5rem 0}
+.card{display:block;padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:10px;background:var(--box);color:var(--fg)}
+.card:hover{border-color:var(--accent2);text-decoration:none}
+.card b{display:block;font-family:var(--sans);font-size:1rem;margin-bottom:.3rem;color:var(--accent)}
+.card span{font-size:.92em;color:var(--muted)}
+/* responsive */
+@media (max-width:1050px){
+  #toc-toggle{display:inline-block}
+  .sidebar{position:fixed;left:0;top:46px;height:calc(100vh - 46px);z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  body.toc-open .sidebar{transform:none}
+  main{padding:1.5rem 1.2rem 4rem}
+  body{font-size:17.5px}
+  .topbar .docs{display:none}
+}
+@media print{
+  .topbar,.sidebar{display:none} main{max-width:none;padding:0} body{font-size:11pt;background:#fff;color:#000}
+  .theorem,.lemma,.proposition,.corollary,.definition,.remark,.example,blockquote{break-inside:avoid}
+}
+
+/* numbered display equations */
+.eqn{display:flex;align-items:center;gap:1rem;margin:1rem 0}
+.eqn>p:first-child,.eqn>math{flex:1;margin:0}
+.eqno{color:var(--muted,#777);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* index hero figure */
+figure.hero{margin:1.5rem 0 2rem;padding:1rem;border:1px solid var(--rule);border-radius:12px;background:var(--side)}
+figure.hero svg{width:100%;height:auto;display:block}
+figure.hero a{text-decoration:none}
+figure.hero figcaption{text-align:center;font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-top:.4rem}
+
+/* top-of-page notice */
+.notice{font-family:var(--sans);font-size:.85rem;line-height:1.5;color:var(--muted);background:var(--box);
+  border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:.7rem .9rem;margin:0 0 1.4rem}
+.notice b{color:var(--fg)}
+
+.topbar .home{font-family:var(--sans);text-decoration:none;color:var(--muted);margin-right:.6rem}.topbar .home:hover{color:var(--accent)}
+</style>
+<script>
+(function(){var t=localStorage.getItem('s4-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+</script>
+</head>
+<body class="sketch">
+<header class="topbar">
+<a class="home" href="/" title="Yongzhong Xu — research">←</a>
+  <a class="brand" href="index.html">Exotic S⁴ · reading copies</a>
+<nav class="docs">
+<a href="exotic-s4-sketch.html">Sketch</a>
+<a href="exotic-s4-for-graduate-students.html">Graduate</a>
+<a href="exotic-s4-for-mathematicians.html">Mathematicians</a>
+<a href="exotic-s4-paper.html">Paper</a>
+<a href="GUIDE.html">Guide</a>
+</nav>
+<span class="spacer"></span>
+<button aria-label="Contents" class="icon" id="toc-toggle" title="Contents">☰</button>
+<button aria-label="Toggle theme" class="icon" id="theme-toggle" title="Light / dark">◐</button>
+</header>
+<div class="layout">
+<main id="main">
+<aside class="notice" role="note">
+<b>About these pages.</b> The mathematics and the Lean proof are by OpenAI
+(<a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68" rel="noopener" target="_blank">openai/math</a>,
+commit 231fff3, Apache License 2.0). These reading copies are an independent, unofficial
+translation of that proof into prose. The page author produced them with Claude (Anthropic)
+AI agents. Every Lean file:line pointer has been checked automatically against the source.
+The prose is <b>not peer reviewed</b> and may contain errors of exposition. Where it
+disagrees with the Lean code, the code is authoritative.
+The page author is checking the translation by hand (begun December 2026). Until that is finished, treat these pages as a <b>draft</b>.
+</aside>
+<div class="titleblock">
+<h1 class="title">The exotic four-sphere in one sitting</h1>
+</div>
+<h3 id="a-sketch-of-the-lean-proof-in-openaimath-commit-231fff3">A sketch of the Lean proof in <code>openai/math</code> (commit <code>231fff3</code>)</h3>
+<hr/>
+<blockquote>
+<p><strong>Theorem.</strong> There is a closed smooth 4-manifold X that is homeomorphic, but not diffeomorphic, to S⁴.</p>
+</blockquote>
+<p>This disproves the smooth four-dimensional Poincaré conjecture. There are two Lean forms.</p>
+<ul>
+<li><strong>The direct statement</strong> is <code>exotic_four_sphere_exists</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/ExoticSphere.lean#L40" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/ExoticSphere.lean:40</a></code>). It gives a type X with a smooth atlas modelled on ℝ⁴, a homeomorphism X → S⁴, and no diffeomorphism X → S⁴. Here S⁴ is the unit sphere in ℝ⁵ with Mathlib’s standard smooth structure.</li>
+<li><strong>The conjecture form</strong> is <code>¬ SmoothConjectureFor 4</code> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Geometry/SmoothPoincare.lean#L71" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Geometry/SmoothPoincare.lean:71</a></code>). The definition <code>SmoothConjectureFor</code> says: every smooth Hausdorff n-manifold homotopy equivalent to Sⁿ is diffeomorphic to Sⁿ. This is the same statement as Mathlib’s <code>ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere</code> (by Junyan Xu, via Formal Conjectures), with a Hausdorff hypothesis added.
+<ul>
+<li>Taken literally, the definition quantifies over all such manifolds, not only compact, second-countable ones.</li>
+<li>The counterexample Lean supplies, however, is the compact manifold X above. So the standard conjecture is refuted, not a technicality of the definition.</li>
+</ul></li>
+</ul>
+<p><code>#print axioms</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+<p>This page is the argument at the level of a seminar talk. Each paragraph has a matching section, with definitions, formulas and proofs, in the companion documents:</p>
+<ul>
+<li><a href="exotic-s4-for-mathematicians.html"><em>For working mathematicians</em></a>: theorem–proof summaries.</li>
+<li><a href="exotic-s4-for-graduate-students.html"><em>For graduate students</em></a>: intuition, figures and exercises.</li>
+<li><a href="exotic-s4-paper.html"><em>The paper</em></a>: complete proofs, chapter by chapter.</li>
+</ul>
+<p>Section numbers in brackets refer to the version for working mathematicians.</p>
+<hr/>
+<h2 id="the-strategy">The strategy</h2>
+<p>The plan is the one Donaldson taught us.</p>
+<ol type="1">
+<li>Build a manifold X that topology cannot tell apart from S⁴.</li>
+<li>Define a number from solutions of a nonlinear elliptic PDE.</li>
+<li>Show the number is 0 on S⁴ and 2 on X.</li>
+</ol>
+<p>What is new is the PDE, the way the number is made to exist at all, and the way it is computed.</p>
+<pre><code>            ┌───────────── Part I: topology ─────────────┐
+ two P×P ──glue──▶ M₀ ──arc surgery──▶ X₁ ──corner surgery──▶ X
+                                                   │
+                       π₁ = 1, χ = 2  ⇒  X ≃ S⁴  ⇒  X ≈ S⁴   (Freedman's theorem, formalised for smooth closed 4-manifolds)
+
+            ┌──────────── Parts II–IV: gauge theory ─────────────┐
+ equations  F⁺ = P(ψ), Dψ = 0   at charge (−1,−1,−1; 0), index 0
+      count on S⁴ = 0  (positive curvature + continuation)
+      count on X  = 2  (calibrated geometry + one orbit seen twice)</code></pre>
+<hr/>
+<h2 id="the-manifold-12">1. The manifold [§§1–2]</h2>
+<p><strong>The pieces.</strong></p>
+<ul>
+<li>Start with the pair of pants P, built from right-angled hyperbolic hexagons.</li>
+<li>Take two copies of P × P.</li>
+<li>Glue their boundary faces (cuff × pants) along six <em>seams</em>. Each seam map has a sign, an integer twist and sometimes a half-shift.</li>
+</ul>
+<p>The result is a closed 4-manifold M₀ with five corner tori. One of these corners is <em>exceptional</em>: its neighbourhood is (D² × T²)/ℤ₂, with (z, c, f) ∼ (−z, c, f + ½).</p>
+<p><strong>The two surgeries.</strong></p>
+<ol type="1">
+<li>Luttinger-type surgery on an “arc torus”, with new meridian μ + λ, gives <strong>X₁ = X(2,0,1)</strong>.</li>
+<li>Re-filling the exceptional corner with an SL₂ℤ twist (8, 3; −3, −1) changes the meridian from <strong>2τ + f</strong> to <strong>3τ + 4c</strong>. This gives <strong>X = X(3,4,0)</strong>.</li>
+</ol>
+<p>The two manifolds X₁ and X are two different Dehn fillings of the same exterior, whose boundary is T³. Keep that in mind: the gauge-theoretic computation compares them.</p>
+<h2 id="x-is-a-topological-sphere-35">2. X is a topological sphere [§§3–5]</h2>
+<ul>
+<li><strong>π₁ = 1.</strong> Every flat connection with discrete structure group is trivial. Its holonomies satisfy 48 explicit relations in 17 generators: pants, commuting, seams, corners, and the two surgery relations, the last being (yz⁻¹)³c⁴. A combinatorial argument shows any such group is abelian, and an explicit integer combination of relators kills it.</li>
+<li><strong>χ = 2.</strong> Count cells:
+<ul>
+<li>corner tori and seam strata contribute 0;</li>
+<li>the two open blocks contribute (−1)² each;</li>
+<li>torus surgery does not change χ.</li>
+</ul></li>
+<li><strong>So X ≃ S⁴.</strong> We get H₂ = 0, and collapsing a ball’s complement is a homotopy equivalence.</li>
+<li><strong>And X ≈ S⁴.</strong> This is Freedman’s theorem, <em>proved in Lean</em>.
+<ul>
+<li><strong>What is proved.</strong> Lean proves a general theorem, not one about X alone: <em>every closed smooth 4-manifold homotopy equivalent to S⁴ is homeomorphic to S⁴</em> (<code>homeomorphic_of_homotopy</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/GeometricTopology/SphereRecognition/SmoothSphere.lean#L93" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">GeometricTopology/SphereRecognition/SmoothSphere.lean:93</a></code>). There are also variants that assume only π₁ = 1 with H₂ = 0, or π₁ = 1 with χ = 2. The only input specific to X is the two facts π₁(X) = 1 and χ(X) = 2.</li>
+<li><strong>What is not proved.</strong> Lean does not prove Freedman’s full classification of topological 4-manifolds. The theorem needs a smooth structure on the manifold being recognised, even though its conclusion is only a homeomorphism.</li>
+</ul>
+The proof runs as follows:
+<ul>
+<li>a handle decomposition of the trace with only 2- and 3-handles;</li>
+<li>handle slides and finger moves to reach algebraic cancellation;</li>
+<li>towers (two grope stages, then two capped stages) built to arbitrary depth inside the complement;</li>
+<li>Bing shrinking of the limiting decomposition, giving a topologically embedded Whitney disk;</li>
+<li>cancellation of the handles.</li>
+</ul>
+This branch alone is about a third of the formal proof.</li>
+</ul>
+<h2 id="the-equations-68">3. The equations [§§6–8]</h2>
+<p><strong>The group and the matter.</strong></p>
+<ul>
+<li>The gauge group is G = (SU(2)³ × U(1))/(ℤ/2)², twisted with Spin(4) by identifying −1 with a central z.</li>
+<li>The matter is a quaternionic representation of complex dimension 20: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo>⊗</mo><mi>V</mi><mo>⊗</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo><mo>⊕</mo><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo>⊗</mo><msup><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">m</mi></mrow><mn>2</mn></msup><mi>V</mi><mo>⊗</mo><mo form="prefix" stretchy="false">(</mo><mi>L</mi><mo>⊕</mo><msup><mi>L</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">E=(V\otimes V\otimes V)\oplus(V\otimes \mathrm{Sym}^2V\otimes(L\oplus L^{-1})).</annotation></semantics></math></li>
+</ul>
+<p><strong>The equations.</strong> For a connection A and a spinor ψ with values in E, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>F</mi><mi>A</mi><mo>+</mo></msubsup><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>D</mi><mi>A</mi></msub><mi>ψ</mi><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">F_A^+=P(\psi),\qquad D_A\psi=0.</annotation></semantics></math></p>
+<ul>
+<li>The <em>ordinary</em> choice is P = μ, the hyperkähler moment map, and the Levi-Civita connection.</li>
+<li>Other coercive, equivariant P are allowed. This freedom is used heavily.</li>
+</ul>
+<p>The single algebraic fact that drives every estimate is that <strong>μ(ψ) = 0 forces ψ = 0</strong>.</p>
+<h2 id="the-number-910">4. The number [§§9–10]</h2>
+<p><strong>Charge.</strong> Bundles carry a charge k ∈ ℤ³, defined by Chern–Weil, with <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8</mn><msup><mi>π</mi><mn>2</mn></msup><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mo form="postfix" stretchy="false">∥</mo><msubsup><mi>F</mi><mi>i</mi><mo>+</mo></msubsup><msup><mo form="postfix" stretchy="false">∥</mo><mn>2</mn></msup><mi>−</mi><mo form="postfix" stretchy="false">∥</mo><msubsup><mi>F</mi><mi>i</mi><mo>−</mo></msubsup><msup><mo form="postfix" stretchy="false">∥</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">-8\pi^2k_i=\|F_i^+\|^2-\|F_i^-\|^2.</annotation></semantics></math></p>
+<p><strong>Index.</strong> The expected dimension is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn><mo>−</mo><mn>2</mn><msub><mi>k</mi><mn>0</mn></msub><mo>−</mo><mn>12</mn><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>k</mi><mn>2</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">-10-2k_0-12k_1+4k_2,</annotation></semantics></math> which is <strong>0 at the target k = (−1, −1, −1; 0)</strong>.</p>
+<p><strong>Degree-two endpoint.</strong> An equation is a <em>degree-two endpoint</em> if:</p>
+<ul>
+<li>the target solutions are compact, free and isolated, and their oriented count modulo gauge is ±2;</li>
+<li>there are <strong>no solutions at any lower charge</strong>.</li>
+</ul>
+<p>The last condition is the trick that tames bubbling: a degenerating solution would have to lose charge, and there is nothing below to lose it to.</p>
+<h2 id="the-count-vanishes-on-s⁴-1112">5. The count vanishes on S⁴ [§§11–12]</h2>
+<p>On the round sphere (scalar curvature 12) the Weitzenböck identity reads <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi mathvariant="normal">Δ</mi><mo form="prefix" stretchy="false">|</mo><mi>ψ</mi><msup><mo form="prefix" stretchy="false">|</mo><mn>2</mn></msup><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>∇</mi><mi>ψ</mi><msup><mo form="prefix" stretchy="false">|</mo><mn>2</mn></msup><mo>+</mo><mn>3</mn><mo form="prefix" stretchy="false">|</mo><mi>ψ</mi><msup><mo form="prefix" stretchy="false">|</mo><mn>2</mn></msup><mo>+</mo><mo form="prefix" stretchy="false">|</mo><mi>μ</mi><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mo form="postfix" stretchy="false">)</mo><msup><mo form="prefix" stretchy="false">|</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\tfrac12\Delta|\psi|^2=|\nabla\psi|^2+3|\psi|^2+|\mu(\psi)|^2.</annotation></semantics></math></p>
+<ul>
+<li>At a maximum of |ψ| the left side is ≤ 0. So μ(ψ) = 0 there, hence ψ ≡ 0 and F⁺ ≡ 0.</li>
+<li>Then the charge is ≥ 0, so there is no solution at all at negative charge.</li>
+</ul>
+<p>Now suppose some degree-two endpoint existed on S⁴. Interpolate it linearly to the round ordinary equation. Coercivity survives, so |ψ| stays bounded. The count is preserved along the path, so it is 0. Four difficulties have to be handled:</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th>Difficulty</th>
+<th>How the code handles it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bubbling</td>
+<td>Uhlenbeck compactness with charge drop, into the lower-charge layers</td>
+</tr>
+<tr>
+<td>Reducibles fixed by SU(2)_C</td>
+<td>impossible, since they would force k_C ≥ 0</td>
+</tr>
+<tr>
+<td>Reducibles fixed by the circle</td>
+<td>negative index, so generically absent</td>
+</tr>
+<tr>
+<td>Higher-dimensional lower layers</td>
+<td>odd rational cohomology of the configuration spaces vanishes</td>
+</tr>
+</tbody>
+</table>
+<p>So S⁴ carries no degree-two endpoint.</p>
+<h2 id="the-count-is-2-on-x-1319">6. The count is 2 on X [§§13–19]</h2>
+<p>This is the heart of the proof, and it has no counterpart in the released papers.</p>
+<p><strong>(a) A geometry with a known solution.</strong></p>
+<ul>
+<li>Equip X₁ with “unoriented almost-Kähler” geometries: ω is defined only up to sign. They are built from hyperbolic pants, cusps, a Luttinger twist, and a tiny drilled tube at the corner.</li>
+<li>Modify the equation so that the <em>diagonal</em> bundle (positive spin embedded in all three SU(2)’s) carries a parallel spinor in a special “regular orbit”.</li>
+<li>With volume 8π², its curvature has |F⁺ᵢ| ≡ 1 on each factor. So its charge is exactly (−1, −1, −1).</li>
+</ul>
+<p><strong>(b) Everything else is near it.</strong></p>
+<ul>
+<li>A pointwise <em>defect inequality</em>, the calibrated analogue of Weitzenböck, bounds kinetic energy plus distance to the orbit by volume plus a divergence.</li>
+<li>Integrated and bootstrapped, it shows every target solution is energy-close to the canonical one, free, and isolated.</li>
+<li>It also shows lower charges are impossible: the charge surplus is an integer multiple of 8π² but is &lt; ε.</li>
+</ul>
+<p><strong>(c) One orbit, two points.</strong></p>
+<ul>
+<li>Localise to the cap D² × T² around the surgery torus, and count <em>relative to a cap frame</em>: only gauge transformations that are null-homotopic on the cap are divided out.</li>
+<li>The cap holonomy sits at the label (<strong>i</strong>, <strong>i</strong>, <strong>i</strong>), a square root of z.</li>
+<li>The deck involution h = [(−1, <strong>i</strong>, <strong>i</strong>; 1)] has winding equal to the order-two element of π₁(G). Because <strong>i</strong> and −<strong>i</strong> are conjugate in SU(2), h preserves the label but not the frame.</li>
+<li>So the one canonical solution appears as <strong>two</strong> marked points, z and hz.</li>
+<li>h is an involution with a square root on the level of symbols, so it preserves orientation. The two points add: the count is <strong>2</strong>.</li>
+</ul>
+<p><strong>(d) Across the slope change.</strong></p>
+<ul>
+<li>A one-parameter family of boundary conditions on the T³ neck interpolates between:
+<ul>
+<li>the glued problem, and</li>
+<li>(exterior) × (cap), where the cap has a single non-degenerate solution.</li>
+</ul></li>
+<li>So the marked count equals an exterior-only degree, which does not know the slope.</li>
+<li>Chamber and wall arguments move it from the square-root label (¼, ¼, ¼) to the cube-root label (⅙, ⅙, ⅙).</li>
+<li>On X, a topological sphere, the marking is invisible: every gauge transformation is null-homotopic on the cap. So the full count is 2.</li>
+</ul>
+<h2 id="conclusion-20">7. Conclusion [§20]</h2>
+<pre><code>filling_has_degree_two_and_is_exotic :
+  topo   := filling_homeomorphic                       -- X ≈ S⁴
+  degree := calibrated_of_transfer …                   -- X has count 2
+  exotic := degree.not_diffeomorphic_sphere …          -- S⁴ has count 0</code></pre>
+<p>X ≈ S⁴, X has count 2, and anything diffeomorphic to S⁴ has count 0. Since 2 ≠ 0, X is an exotic four-sphere. ∎</p>
+<p><em>Precisely</em> (<code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/DegreeTwo.lean#L33" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/RoundObstruction/DegreeTwo.lean:33</a></code>), a <strong>degree-two endpoint</strong> on a manifold is the following data:</p>
+<ul>
+<li>a regular, coercive equation;</li>
+<li>a bundle at the target charge whose solutions form an isolated locus, with integral count exactly 2;</li>
+<li>no solutions at any lower charge.</li>
+</ul>
+<p>Lean builds such an endpoint on X. On anything diffeomorphic to S⁴, every endpoint with these properties has count 0 (<code>count_zero</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/Continuation/PathComparison.lean#L307" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/Continuation/PathComparison.lean:307</a></code>). So no degree-two endpoint exists there (<code>not_degreeTwoEndpoint_of_diffeomorphicSphere</code>, <code><a class="leanref" href="https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/RoundObstruction/RoundContradiction.lean#L85" rel="noopener" target="_blank" title="Open in openai/math @ 231fff3">Yamabe/RoundObstruction/RoundContradiction.lean:85</a></code>).</p>
+<hr/>
+<h2 id="from-one-exotic-sphere-to-infinitely-many">8. From one exotic sphere to infinitely many</h2>
+<blockquote>
+<p><strong>Not formalised.</strong> This section summarises unrefereed manuscripts. Lean checks nothing in it. Lean checks only the single-sphere theorem of §§1–7.</p>
+</blockquote>
+<p>The Lean theorem produces <strong>one</strong> exotic sphere. The companion manuscripts claim <strong>infinitely many</strong>. How do the two fit together?</p>
+<p><strong>Lean and [E] use the same strategy.</strong> The Lean development sits in the directory <code>Yamabe/</code>. Its argument has the same shape as the manuscript <em>The exact Yamabe invariant of an exotic four-sphere</em>, which we call [E]:</p>
+<ul>
+<li>a nonabelian monopole count at the charge q* = (−1,−1,−1; 0), where the index is 0;</li>
+<li>a calibrated geometry concentrated near a canonical orbit;</li>
+<li>cutting at a finite distance, and a computation that the count is nonzero.</li>
+</ul>
+<p>The two are not presented the same way, so we do not identify them:</p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Lean</th>
+<th>[E]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gauge group</td>
+<td>(Sp(1)³ × U(1))/⟨k₁,k₂⟩</td>
+<td>SU(2)⁴</td>
+</tr>
+<tr>
+<td>Manifold</td>
+<td>built from pairs of pants, as X(3,4,0)</td>
+<td>built from a log surface with four “bars”</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>absolute degree 2</td>
+<td>degree ±1 mod 3</td>
+</tr>
+</tbody>
+</table>
+<p>Since the gauge groups, the equations and the normalisations differ, the two counts are different invariants. We make no claim that one determines the other. What matters below is only this: some homotopy sphere E has a nonzero count.</p>
+<p><strong>From one count to infinitely many spheres.</strong> This is the manuscript <em>Polynomial monopole degrees and infinitely many exotic four-spheres</em>, which we call [D]. Lean does not formalise it. The idea fits on a napkin.</p>
+<ol type="1">
+<li><em>A polynomial invariant.</em> [D] extends the count to a rational invariant ν of oriented homotopy spheres. It behaves polynomially under connected sum: for fixed spheres Z and E, the function (a, b) ↦ ν(aZ # bE) is a polynomial in a and b. The proof needs a bubble-tree compactification with cylindrical ends, coherent orientations and stabilisers, and a connected-sum law in cohomology. That is roughly 50 pages.</li>
+<li><em>Base values.</em> The round S⁴ has positive scalar curvature, so ν(S⁴) = 0. This is the same vanishing as in §5. The Lean-type computation gives ν(E) ≠ 0.</li>
+<li><em>Powers are distinct.</em> Let p(m) = ν(mE), where mE = E # ⋯ # E (m copies). Then p is a polynomial with p(0) = 0 ≠ p(1). Suppose mE ≅ nE for some m &lt; n. Adding copies of E gives mE ≅ (m + k(n−m))E for every k ≥ 0. So p takes one value on an infinite set, hence p is constant, which contradicts p(0) ≠ p(1). Therefore E, E#E, E#E#E, … are pairwise non-diffeomorphic. The sign of the Yamabe invariant separates them all from S⁴.</li>
+</ol>
+<p>So the infinite family is not a new construction. It is <strong>one sphere, E, summed with itself</strong>, together with one new invariant that can tell the sums apart. This answers the natural question. Each sphere in the family is built from E, the sphere whose count [E] computes. Lean’s X plays the same role, with its own count of 2. We have not checked whether X and E are the same manifold. Lean formalises none of steps 1–3: neither the polynomial law nor the argument for infinitely many spheres.</p>
+<p><strong>A second, independent route.</strong> The manuscript <em>Exotic four-spheres detected by Khovanov homology</em> builds different spheres, the “knot-bar spheres” X(K₀, K₁). Each is glued from two knot exteriors. Those spheres are detected by skein lasagna modules rather than by monopoles. Finally, <em>The connected-sum monoid of smooth homotopy four-spheres</em> combines both tools:</p>
+<ul>
+<li>the powers of E + uZ are pairwise distinct;</li>
+<li>there is a sequence Y₁, Y₂, … whose sums over disjoint index sets are never diffeomorphic;</li>
+<li>the monoid of homotopy 4-spheres under # is therefore not finitely generated.</li>
+</ul>
+<pre><code>   [E] (cf. Lean's X)        [D] polynomial law            [M] monoid
+   one sphere E  ──count≠0──▶  ν(mE) polynomial  ──▶  E, 2E, 3E, … distinct
+                                                    ╲
+   Khovanov paper:  knot-bar spheres X(K₀,K₁) ────────▶ free / not finitely generated</code></pre>
+<hr/>
+<h3 id="where-to-look-first-if-you-want-to-check-something">Where to look first if you want to check something</h3>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th>If you doubt…</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>…that X is really a homotopy sphere</td>
+<td>§3 (the presentation and its triviality)</td>
+</tr>
+<tr>
+<td>…that the count is well defined</td>
+<td>§10 and the “no lower solutions” clause</td>
+</tr>
+<tr>
+<td>…the S⁴ vanishing</td>
+<td>§11 (Weitzenböck), §12 (continuation)</td>
+</tr>
+<tr>
+<td>…the number 2</td>
+<td>§§17–18 (labels, markings, the deck involution), §19 (transmission)</td>
+</tr>
+<tr>
+<td>…that the topology is honest</td>
+<td>§5 (the formalised Freedman theorem)</td>
+</tr>
+<tr>
+<td>…any single step in full</td>
+<td><a href="exotic-s4-paper.html">the paper</a>, which has complete proofs and links into the Lean source</td>
+</tr>
+</tbody>
+</table>
+<p><em>Caveat.</em> These are unrefereed claims, read off the code. The code cites a manuscript that defines X(3,4,0), and that manuscript has not been released. §8 summarises the companion manuscripts. Their results beyond the single exotic sphere are not formalised in Lean.</p>
+<footer class="pagefoot">
+Lean source: <a href="https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI" rel="noopener" target="_blank">openai/math @ 231fff3</a>
+(© OpenAI, Apache License 2.0; quoted declaration names and statements are from that repository).
+Lean checks the results these pages attribute to the Lean development. It does not check
+discussion of other manuscripts, such as the infinite families in sketch §8, or remarks marked as
+interpretation. The prose is an unofficial, AI-assisted translation and is not peer reviewed.
+</footer>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme-toggle').onclick=function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nxt=cur==='dark'?'light':'dark';root.setAttribute('data-theme',nxt);localStorage.setItem('s4-theme',nxt);
+  };
+  var toc=document.getElementById('toc');
+  var tt=document.getElementById('toc-toggle');
+  if(!toc){tt.style.display='none';}else{
+    tt.onclick=function(){document.body.classList.toggle('toc-open');};
+    toc.addEventListener('click',function(e){if(e.target.tagName==='A')document.body.classList.remove('toc-open');});
+    var links=[].slice.call(toc.querySelectorAll('a[href^="#"]'));
+    var map={};links.forEach(function(a){map[decodeURIComponent(a.getAttribute('href').slice(1))]=a;});
+    var heads=[].slice.call(document.querySelectorAll('main h1[id],main h2[id],main h3[id],main section[id]')).filter(function(h){return map[h.id];});
+    var current=null;
+    function spy(){var y=window.scrollY+90,best=null;
+      for(var i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top+window.scrollY<=y)best=heads[i];else break;}
+      if(best&&map[best.id]!==current){if(current)current.classList.remove('active');current=map[best.id];current.classList.add('active');
+        var r=current.getBoundingClientRect(),tr=toc.getBoundingClientRect();if(r.top<tr.top||r.bottom>tr.bottom)current.scrollIntoView({block:'center'});}}
+    window.addEventListener('scroll',spy,{passive:true});spy();
+  }
+  var docs=document.querySelectorAll('.topbar .docs a');var here=location.pathname.split('/').pop();
+  docs.forEach(function(a){if(a.getAttribute('href')===here)a.classList.add('here');});
+})();
+</script>
+</body>
+</html>
