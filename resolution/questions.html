@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight questions on Statements.lean</title>
+<script>window.MathJax = {tex: {inlineMath: [['$', '$']]}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root { --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#1d5c8f; --box:#f4f1ea;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --mono:"SF Mono",Menlo,Consolas,monospace; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); font-size:18px; line-height:1.6; }
+header { border-bottom:1px solid var(--rule); padding:.7rem 1.2rem; font-size:.9rem; }
+header a { color:var(--muted); text-decoration:none; margin-right:1.2rem; }
+main { max-width:720px; margin:0 auto; padding:1.5rem 1.2rem 4rem; }
+h1 { font-size:1.9rem; line-height:1.2; margin:.6rem 0 .3rem; }
+h2 { font-size:1.3rem; margin-top:2rem; }
+h3 { font-size:1.08rem; margin-top:1.6rem; }
+a { color:var(--accent); }
+code { font-family:var(--mono); font-size:.85em; background:var(--box); padding:0 .2em; border-radius:3px; }
+.sub { color:var(--muted); margin-top:0; }
+.notice { background:var(--box); border-left:3px solid #8a3b12; padding:.8rem 1rem; margin:1.2rem 0; font-size:.95rem; }
+table { border-collapse:collapse; margin:1rem 0; font-size:.95rem; }
+td, th { border-bottom:1px solid var(--rule); padding:.35rem .7rem .35rem 0; text-align:left; vertical-align:top; }
+.links a { display:inline-block; margin:.2rem 1rem .2rem 0; font-weight:600; }
+hr { border:0; border-top:1px solid var(--rule); margin:2rem 0; }
+</style>
+</head>
+<body>
+<header><a href="/">&larr; Research</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
+<main>
+<h1>Eight questions on <code>Statements.lean</code></h1>
+<p class="sub">Does it say what the overview claims?</p>
+<aside class="notice" role="note"><b>Please read first.</b> I am not an algebraic geometer. The machine
+checks below are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
+Corrections are welcome.</aside>
+
+<p>This page goes with the side-by-side comparison <a href="beside-lean.html">side-by-side page</a>. That comparison has 51 rows and cites all 119 declarations of <code>Desingularization/Statements.lean</code>, the file that fixes the statements of the overview's Theorems A–F and H. The overview's other lettered theorems (G and I–M) are not covered here.</p>
+<p>Most rows need only a quick "yes". The points below are the places where the Lean makes a choice that the overview does not settle, or settles only in passing. Some can be settled by an expert reading; others concern intent, which only the authors can confirm. None of them is claimed to be an error.</p>
+<p>Line numbers refer to <code>Desingularization/Statements.lean</code> in the published archive (part 7).</p>
+<p>Why only this file? <code>Main.lean</code> proves exactly these propositions, and the Lean kernel checks every step of the proofs. So the inner lemmas do not need to be read for the headline theorems to be trusted. What remains is whether these statements are the intended ones, plus the axiom report described at the end.</p>
+<hr />
+<h3>1. Strict normal crossings require regularity at every point (line 50)</h3>
+<p><code>IsStrictNormalCrossingsAt D y</code> begins with "$\mathcal O_{Y,y}$ is regular", even at points $y \notin V(D)$. So "the reduced preimage is snc" also asserts "$W$ is regular". The Stacks Project definition (tag 0BI9) asks for regularity only along $D$.</p>
+<p>Every theorem also states regularity of $W$ separately, so nothing changes for the headline results.</p>
+<p><strong>Confirm:</strong> this stronger reading is intended, or at least harmless, wherever the predicate is used.</p>
+<h3>2. Theorem B(ii) does not restate density (line 110)</h3>
+<p>B(i), at line 103, states that the open set $U = X \setminus \operatorname{Sing} X$ exists and is dense. B(ii) states only that $U = X \setminus (Z \cup \operatorname{Sing} X)$ exists. Density follows, because $Z$ has empty interior and B(i) gives that $\operatorname{Sing} X$ has dense complement.</p>
+<p><strong>Confirm:</strong> leaving density out of B(ii) is deliberate.</p>
+<h3>3. Universes for ℤ and ℤ_p (lines 195, 225)</h3>
+<p>Resolution over ℤ is stated for <code>ULift ℤ</code>, so it holds for schemes in every universe. Resolution over $\mathbb Z_p$ uses <code>ℤ_[p]</code> directly, which lives in universe 0. So the $\mathbb Z_p$ results cover only schemes in the lowest universe.</p>
+<p>Mathematically this changes nothing.</p>
+<p><strong>Confirm:</strong> the asymmetry is acceptable, or say whether the ℤ_p statements should be lifted like ℤ.</p>
+<h3>4. Theorem E: what the family statement leaves out (line 317)</h3>
+<p>Three things are absent:</p>
+<ul>
+<li><strong>The open set:</strong> $U \subseteq S'$ is only required to be nonempty. It is not tied to the open $U_0$ over which $f$ is smooth.</li>
+<li><strong>The centre:</strong> no support condition on the centre $J$ is stated.</li>
+<li><strong>The local form:</strong> no "locally standard" form is asserted, unlike Theorem D.</li>
+</ul>
+<p><strong>Confirm:</strong> all three omissions match what is meant to be claimed. In particular, whether the intended claim includes $q(U) \subseteq U_0$, or a support condition on $J$.</p>
+<h3>5. Theorem F: countable value set (line 346)</h3>
+<p><code>IsAlgClosedCountablyValuedField</code> requires the set of values $v_C(C)$ to be countable.</p>
+<p><strong>Confirm:</strong> this restriction is intended. The overview states it, but it narrows the usual setting, so say whether it is essential to the proof or only convenient.</p>
+<h3>6. Theorem F: semistable charts are a new notion (line 373)</h3>
+<p><code>IsSemistableChart</code> has no textbook counterpart, so the authors’ intent is the only standard. The comparison spells out each clause (row V6.5). It also notes one clause the overview leaves implicit: "$L$ is the fraction field of $R$".</p>
+<p><strong>Confirm:</strong> every clause in that row, one by one.</p>
+<h3>7. Theorem H, resolution: centres need not be smooth (line 546)</h3>
+<p><code>IsResolutionRuleCharZero</code> says nothing about the centres except that they lie over the non-smooth locus. The classical functorial resolution (for example Kollár's <em>Lectures</em>, Ch. 3) blows up smooth centres. By contrast, the principalization rule (<code>IsPrincipalizingSequence</code>, line 628) does require smooth centres.</p>
+<p><strong>Confirm:</strong> dropping smooth centres from the resolution half is intended.</p>
+<h3>8. Theorem H: two different smooth functorialities (lines 555 and 657)</h3>
+<p>The two halves of Theorem H assert functoriality for different classes of smooth morphisms:</p>
+<ul>
+<li><strong>Resolution rule:</strong> functorial for $\varphi$ that are smooth of one constant relative dimension $r$ (<code>SmoothOfRelativeDimension r φ</code>). A smooth morphism whose relative dimension varies between components is not covered.</li>
+<li><strong>Principalization rule:</strong> functorial for every smooth $\varphi$.</li>
+</ul>
+<p><strong>Confirm:</strong> the narrower class for resolution is intended.</p>
+<hr />
+<h3>Supporting checks already done</h3>
+<ul>
+<li><strong>Non-vacuity checks:</strong> small Lean files, already compiled, showing the key definitions are not empty or trivially true.</li>
+<li><strong>Axiom report:</strong> the archive was rebuilt independently, on a different machine, against the pinned Mathlib. <code>#print axioms</code> was then run on all 42 closed theorems: 40 in <code>Main.lean</code> and 2 in <code>SemistableReductionEveryDiscreteValuationRing.lean</code>. Every one depends only on <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Mathlib's test axioms <code>qc</code> and <code>hqc</code> do not appear. The full record is available on request.</li>
+</ul>
+</main>
+<script data-goatcounter="https://skydancerosel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

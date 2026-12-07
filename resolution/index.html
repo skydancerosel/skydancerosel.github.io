@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking the Lean proof of resolution of singularities</title>
+<script>window.MathJax = {tex: {inlineMath: [['$', '$']]}};</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root { --bg:#fbfaf7; --fg:#1f2328; --muted:#5f6670; --rule:#e4e0d8; --accent:#1d5c8f; --box:#f4f1ea;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --mono:"SF Mono",Menlo,Consolas,monospace; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--font); font-size:18px; line-height:1.6; }
+header { border-bottom:1px solid var(--rule); padding:.7rem 1.2rem; font-size:.9rem; }
+header a { color:var(--muted); text-decoration:none; margin-right:1.2rem; }
+main { max-width:720px; margin:0 auto; padding:1.5rem 1.2rem 4rem; }
+h1 { font-size:1.9rem; line-height:1.2; margin:.6rem 0 .3rem; }
+h2 { font-size:1.3rem; margin-top:2rem; }
+h3 { font-size:1.08rem; margin-top:1.6rem; }
+a { color:var(--accent); }
+code { font-family:var(--mono); font-size:.85em; background:var(--box); padding:0 .2em; border-radius:3px; }
+.sub { color:var(--muted); margin-top:0; }
+.notice { background:var(--box); border-left:3px solid #8a3b12; padding:.8rem 1rem; margin:1.2rem 0; font-size:.95rem; }
+table { border-collapse:collapse; margin:1rem 0; font-size:.95rem; }
+td, th { border-bottom:1px solid var(--rule); padding:.35rem .7rem .35rem 0; text-align:left; vertical-align:top; }
+.links a { display:inline-block; margin:.2rem 1rem .2rem 0; font-weight:600; }
+hr { border:0; border-top:1px solid var(--rule); margin:2rem 0; }
+</style>
+</head>
+<body>
+<header><a href="/">&larr; Research</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
+<main>
+<h1>Checking the Lean proof of resolution of singularities</h1>
+<p class="sub">An outsider’s independent check of the anonymous formalization posted on Bhargav Bhatt’s IAS page</p>
+<aside class="notice" role="note"><b>Please read first.</b> I am not an algebraic geometer. The machine
+checks below are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
+Corrections are welcome.</aside>
+
+<h2>The one thing left to check</h2>
+<p><strong>In short:</strong> the proofs have been checked by computer. What still needs a mathematician is whether the theorems,
+as written in Lean, say what the overview says (Theorems A–F and H). All of those statements are in <strong>one file of 687 lines:
+<code>Desingularization/Statements.lean</code></strong>.</p>
+<p><strong>Why only that file?</strong> Lean is a proof checker. Every step of every proof is verified by a small program, the
+<em>kernel</em>, and nothing is taken on trust beyond three standard logical axioms. So once the project compiles and
+reports only those axioms, the proofs are correct. That part is done (below).</p>
+<p>But the kernel checks only that the proofs prove <em>the statements as written in Lean</em>. It cannot tell whether those
+statements mean what a mathematician means by "blowup", "regular" or "semistable". If a definition were subtly
+off, a perfect proof would prove the wrong theorem. Here, every theorem, and every new definition it uses, is written in
+<strong>that one file</strong>; everything else in it comes from the standard library, Mathlib. The other 4.5
+million lines are the proofs, and they cannot change what that file says.</p>
+<p>So the job is like refereeing a paper whose proofs are guaranteed correct: one only has to read the statements.</p>
+<p>To make that quick:</p>
+<p class="links"><a href="beside-lean.html">The statements side by side</a> <a href="questions.html">Eight questions</a></p>
+
+<ul>
+<li><strong>Side by side.</strong> Each definition and theorem of the overview (§2, with page numbers) next to its Lean version,
+  written back out as ordinary mathematics.</li>
+<li><strong>Eight questions.</strong> The places where the Lean makes a choice that the overview does not fully settle. None is
+  claimed to be an error.</li>
+</ul>
+<h2>What was posted</h2>
+<p>An anonymous Lean 4 formalization of resolution of singularities and semistable reduction, with an overview and
+four papers, is posted at <a href="https://www.math.ias.edu/~bhatt/resolutions/index.html">math.ias.edu/~bhatt/resolutions</a>:
+eight archives, about 38,000 Lean files and 4.5 million lines, on Lean v4.33.1 and Mathlib <code>0df444a3</code>.</p>
+<h2>What the machine settles</h2>
+<p>I rebuilt the main library, <code>Desingularization</code>, from the published archives on my own machine (December 2026).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build</td>
+<td>completed with no errors</td>
+</tr>
+<tr>
+<td>Theorems checked</td>
+<td>all 42 closed theorems: the 40 in <code>Main.lean</code>, and 2 in <code>SemistableReductionEveryDiscreteValuationRing.lean</code></td>
+</tr>
+<tr>
+<td>Axioms (<code>#print axioms</code>)</td>
+<td>every one uses only <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code></td>
+</tr>
+<tr>
+<td>Scan of all 4.5M lines</td>
+<td>no <code>sorry</code>, no new <code>axiom</code>, no metaprogramming that could bypass the kernel</td>
+</tr>
+</tbody>
+</table>
+<p>These are the overview's <strong>Theorems A–F and H</strong>, together with the theorems on blowups. The overview's other lettered theorems (G and I–M) were not checked.</p>
+<h2>What my reading found</h2>
+<p>I read every declaration of <code>Statements.lean</code> against the overview and against standard references (the Stacks
+Project, de Jong, Kollár), and tested key definitions on small examples in Lean. This is the non-specialist reading
+described in the notice above.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall</td>
+<td>no definition found that misstates the mathematics</td>
+</tr>
+<tr>
+<td>Read against the overview</td>
+<td>all 119 declarations, in 51 rows</td>
+</tr>
+<tr>
+<td>Matches the overview as written</td>
+<td>38 rows</td>
+</tr>
+<tr>
+<td>Lean spells out what the overview leaves implicit</td>
+<td>10 rows</td>
+</tr>
+<tr>
+<td>Helper definitions the overview does not define</td>
+<td>3 rows</td>
+</tr>
+<tr>
+<td>Departures from textbook definitions</td>
+<td>only those the overview itself states in its "Limits" paragraph, plus one: snc requires regularity at every point, which is stronger than the Stacks Project definition but harmless in every use</td>
+</tr>
+<tr>
+<td>Sanity tests</td>
+<td>7 small examples, compiled in Lean: key definitions are neither empty nor trivially true</td>
+</tr>
+<tr>
+<td>Left open</td>
+<td>8 questions of intent or judgement, below</td>
+</tr>
+</tbody>
+</table>
+<hr>
+
+<p class="sub">December 2026. A fuller audit record (provenance and checksums, the scan, every definition unfolded to
+Mathlib, compiled sanity tests, build logs) is available on request.</p>
+</main>
+<script data-goatcounter="https://skydancerosel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
