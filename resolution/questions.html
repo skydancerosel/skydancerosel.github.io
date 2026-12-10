@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eight questions on Statements.lean</title>
+<title>Eight questions on Statements.lean — Yongzhong Xu</title>
 <script>window.MathJax = {tex: {inlineMath: [['$', '$']]}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
@@ -20,6 +20,8 @@ h3 { font-size:1.08rem; margin-top:1.6rem; }
 a { color:var(--accent); }
 code { font-family:var(--mono); font-size:.85em; background:var(--box); padding:0 .2em; border-radius:3px; }
 .sub { color:var(--muted); margin-top:0; }
+.result { background:var(--box); border-left:3px solid var(--accent); padding:.6rem 1rem .6rem 1.2rem; margin:1.2rem 0; }
+.result ul { margin:.3rem 0; padding-left:1.1rem; }
 .notice { background:var(--box); border-left:3px solid #8a3b12; padding:.8rem 1rem; margin:1.2rem 0; font-size:.95rem; }
 table { border-collapse:collapse; margin:1rem 0; font-size:.95rem; }
 td, th { border-bottom:1px solid var(--rule); padding:.35rem .7rem .35rem 0; text-align:left; vertical-align:top; }
@@ -28,14 +30,11 @@ hr { border:0; border-top:1px solid var(--rule); margin:2rem 0; }
 </style>
 </head>
 <body>
-<header><a href="/">&larr; Research</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
+<header><a href="/">&larr; Yongzhong Xu</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
 <main>
 <h1>Eight questions on <code>Statements.lean</code></h1>
 <p class="sub">Does it say what the overview claims?</p>
-<aside class="notice" role="note"><b>Please read first.</b> I am not an algebraic geometer. The machine
-checks below are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
-Corrections are welcome.</aside>
-
+<p class="sub">By <a href="/">Yongzhong Xu</a> · December 2026</p>
 <p>This page goes with the side-by-side comparison <a href="beside-lean.html">side-by-side page</a>. That comparison has 51 rows and cites all 119 declarations of <code>Desingularization/Statements.lean</code>, the file that fixes the statements of the overview's Theorems A–F and H. The overview's other lettered theorems (G and I–M) are not covered here.</p>
 <p>Most rows need only a quick "yes". The points below are the places where the Lean makes a choice that the overview does not settle, or settles only in passing. Some can be settled by an expert reading; others concern intent, which only the authors can confirm. None of them is claimed to be an error.</p>
 <p>Line numbers refer to <code>Desingularization/Statements.lean</code> in the published archive (part 7).</p>
@@ -82,6 +81,9 @@ Corrections are welcome.</aside>
 <li><strong>Non-vacuity checks:</strong> small Lean files, already compiled, showing the key definitions are not empty or trivially true.</li>
 <li><strong>Axiom report:</strong> the archive was rebuilt independently, on a different machine, against the pinned Mathlib. <code>#print axioms</code> was then run on all 42 closed theorems: 40 in <code>Main.lean</code> and 2 in <code>SemistableReductionEveryDiscreteValuationRing.lean</code>. Every one depends only on <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Mathlib's test axioms <code>qc</code> and <code>hqc</code> do not appear. The full record is available on request.</li>
 </ul>
+<aside class="notice" role="note">A note on this reading: I am not an algebraic geometer. The machine
+checks are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
+Corrections are welcome.</aside>
 </main>
 <script data-goatcounter="https://skydancerosel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

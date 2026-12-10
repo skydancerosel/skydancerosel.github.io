@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Checking the Lean proof of resolution of singularities</title>
+<title>Checking the Lean proof of resolution of singularities — Yongzhong Xu</title>
 <script>window.MathJax = {tex: {inlineMath: [['$', '$']]}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
@@ -20,6 +20,8 @@ h3 { font-size:1.08rem; margin-top:1.6rem; }
 a { color:var(--accent); }
 code { font-family:var(--mono); font-size:.85em; background:var(--box); padding:0 .2em; border-radius:3px; }
 .sub { color:var(--muted); margin-top:0; }
+.result { background:var(--box); border-left:3px solid var(--accent); padding:.6rem 1rem .6rem 1.2rem; margin:1.2rem 0; }
+.result ul { margin:.3rem 0; padding-left:1.1rem; }
 .notice { background:var(--box); border-left:3px solid #8a3b12; padding:.8rem 1rem; margin:1.2rem 0; font-size:.95rem; }
 table { border-collapse:collapse; margin:1rem 0; font-size:.95rem; }
 td, th { border-bottom:1px solid var(--rule); padding:.35rem .7rem .35rem 0; text-align:left; vertical-align:top; }
@@ -28,14 +30,22 @@ hr { border:0; border-top:1px solid var(--rule); margin:2rem 0; }
 </style>
 </head>
 <body>
-<header><a href="/">&larr; Research</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
+<header><a href="/">&larr; Yongzhong Xu</a><a href="index.html">The check</a><a href="beside-lean.html">Side by side</a><a href="questions.html">Questions</a></header>
 <main>
 <h1>Checking the Lean proof of resolution of singularities</h1>
 <p class="sub">An outsider’s independent check of the anonymous formalization posted on Bhargav Bhatt’s IAS page</p>
-<aside class="notice" role="note"><b>Please read first.</b> I am not an algebraic geometer. The machine
-checks below are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
-Corrections are welcome.</aside>
-
+<p class="sub">By <a href="/">Yongzhong Xu</a> · December 2026</p>
+<div class="result">
+<p><strong>Result.</strong></p>
+<ul>
+<li><strong>All 42 headline theorems compile</strong> with no errors: Theorems A–F and H of the overview, plus the theorems on blowups.
+  A second full pass of the kernel over the compiled library also found no errors.</li>
+<li><strong>Only Lean's three standard axioms</strong> are used (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+<li><strong>The 687-line statements file</strong>, <code>Desingularization/Statements.lean</code>, read declaration by declaration against the
+  overview and the standard references: <strong>no definition found that misstates the mathematics.</strong></li>
+<li><strong>8 questions</strong> of intent or judgement are left for the authors to confirm.</li>
+</ul>
+</div>
 <h2>The one thing left to check</h2>
 <p><strong>In short:</strong> the proofs have been checked by computer. What still needs a mathematician is whether the theorems,
 as written in Lean, say what the overview says (Theorems A–F and H). All of those statements are in <strong>one file of 687 lines:
@@ -96,9 +106,12 @@ eight archives, about 38,000 Lean files and 4.5 million lines, on Lean v4.33.1 a
 </table>
 <p>These are the overview's <strong>Theorems A–F and H</strong>, together with the theorems on blowups. The overview's other lettered theorems (G and I–M) were not checked.</p>
 <h2>What my reading found</h2>
+<aside class="notice" role="note">A note on this reading: I am not an algebraic geometer. The machine
+checks are mechanical; my reading of the definitions, done with AI agents (Claude), is provisional.
+Corrections are welcome.</aside>
+
 <p>I read every declaration of <code>Statements.lean</code> against the overview and against standard references (the Stacks
-Project, de Jong, Kollár), and tested key definitions on small examples in Lean. This is the non-specialist reading
-described in the notice above.</p>
+Project, de Jong, Kollár), and tested key definitions on small examples in Lean.</p>
 <table>
 <thead>
 <tr>
@@ -143,7 +156,7 @@ described in the notice above.</p>
 </table>
 <hr>
 
-<p class="sub">December 2026. A fuller audit record (provenance and checksums, the scan, every definition unfolded to
+<p class="sub">A fuller audit record (provenance and checksums, the scan, every definition unfolded to
 Mathlib, compiled sanity tests, build logs) is available on request.</p>
 </main>
 <script data-goatcounter="https://skydancerosel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
