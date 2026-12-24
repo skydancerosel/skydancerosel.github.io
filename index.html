@@ -641,7 +641,7 @@
     </div>
 
     <p class="research-intro">
-      A second line of work studies AI agents on long-horizon mathematics. Directed by me, Claude agents formalized Milnor&rsquo;s two books and Hofer, Wysocki and Zehnder&rsquo;s <a href="https://doi.org/10.1007/978-3-030-78007-4"><em>Polyfold and Fredholm Theory</em></a>, a thousand-page framework for the moduli spaces behind Floer theory, Gromov&ndash;Witten theory and symplectic field theory, in Lean. Lean checks every proof, but it cannot check that a statement says what the book means, and that is where the instructive failures were. <a href="/formalization.html">Lean-checked is not faithful &rarr;</a>
+      A second line of work studies AI agents on long-horizon mathematics. Directed by me, Claude agents formalized Milnor&rsquo;s two books and Hofer, Wysocki and Zehnder&rsquo;s <a href="https://doi.org/10.1007/978-3-030-78007-4"><em>Polyfold and Fredholm Theory</em></a>, a thousand-page framework for the moduli spaces behind Floer theory, Gromov&ndash;Witten theory and symplectic field theory, in Lean. They then formalized its first large application, the construction of the Gromov&ndash;Witten invariants for general closed symplectic manifolds. Lean checks every proof, but it cannot check that a statement says what the book means, and that is where the instructive failures were. <a href="/formalization.html">Lean-checked is not faithful &rarr;</a>
     </p>
 
     <div class="topic">
@@ -732,6 +732,18 @@
         <a href="/formalization.html">Read</a>
         <a href="https://github.com/skydancerosel/polyfold_faithful">Polyfold and Fredholm Theory</a>
         <a href="https://github.com/skydancerosel/math_faithful">Milnor&rsquo;s two books</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Gromov&ndash;Witten invariants from polyfolds, in Lean</div>
+      <div class="book-publisher">Lean 4 &middot; Mathlib &middot; symplectic geometry &middot; not yet read by an expert</div>
+      <p class="research-intro" style="margin: 0.6rem 0 0;">
+        The first large application of the polyfold library. Directed by me, AI agents (Claude) formalized the main theorem of Hofer, Wysocki and Zehnder&rsquo;s memoir <a href="https://arxiv.org/abs/1107.2097"><em>The Polyfolds of Gromov&ndash;Witten Theory</em></a>: the invariants of every closed symplectic manifold of positive dimension, in every genus g with m marked points, 2g + m &ge; 3, as integrals over perturbed solution sets. Nothing is assumed beyond Lean&rsquo;s three standard axioms. As a test of the definitions, the general theorem gives the value 1 for spheres of degree one in &#8473;&sup1; with three marked points. What remains is for a reader who knows the subject to compare the definitions with the memoir; the side-by-side page is made for that.
+      </p>
+      <div class="card-links">
+        <a href="https://skydancerosel.github.io/polyfold_faithful/GWMemoir/paper/gw-polyfolds-lean.pdf">The paper</a>
+        <a href="https://skydancerosel.github.io/polyfold_faithful/GWMemoir/comparison/gw-beside-lean.html">Side by side</a>
+        <a href="https://github.com/skydancerosel/polyfold_faithful/tree/main/GWMemoir">Code</a>
       </div>
     </div>
     <div class="card">
